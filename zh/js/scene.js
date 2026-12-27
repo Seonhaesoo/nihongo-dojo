@@ -2,7 +2,7 @@
 import { h, clear, esc, shuffle, sample } from '../../js/util.js';
 import { speakEnd, speak, stop, canListen } from './tts.js';
 import { full, sayHtml, meaningQ, replyQ } from './quiz.js';
-import { lessons } from './course.js';
+import { stages } from './course.js';
 import * as store from './store.js';
 
 const RATES = [[.75, '천천히'], [1, '보통'], [1.2, '영화처럼']];
@@ -51,23 +51,35 @@ export function lineQuestions(l) {
   return [...sample(t.filter(x => x.zh.length > 5), 6).map(x => { const q = meaningQ(x, t, listen ? 'listen' : 'see'); return q && { ...q, rate }; }), ...sample(t.slice(0, -1).map((x, i) => [x, t[i + 1]]), 2).map(([a, b]) => replyQ(a, b, far))];
 }
 
+/** 틀어 놓고 들을 것: 마친 장면, 그다음 기초 단원에서 배운 문장과 짧은 대화 */
+export function playlist() {
+  const scenes = [], basics = [];
+  for (const s of stages.slice(1)) for (const u of s.units) {
+    const done = u.lessons.filter(l => store.isDone(l.id));
+    if (s.drama) { if (done.some(l => l.kind === 'scene')) scenes.push({ title: u.scene, lines: u.talk }); continue; }
+    const lines = done.flatMap(l => (l.kind === 'points' ? l.points.flatMap(p => p.ex).map(x => ({ ...x, who: 'A' })) : l.kind === 'talk' ? u.talk : []));
+    if (lines.length) basics.push({ title: u.title, lines });
+  }
+  return { list: [...scenes, ...basics], scenes: scenes.length };
+}
+
 /** 마친 장면을 이어서 틀어 놓고 듣는 화면 (#/scenes) */
 export function scenesView() {
-  const list = lessons.filter(l => l.kind === 'scene' && store.isDone(l.id));
-  const top = h('header', { class: 'page-head' }, h('div', { class: 'page-head__main' }, h('p', { class: 'kicker' }, list.length ? `장면 ${list.length}개` : '귀 훈련'), h('h1', { class: 'h1' }, '틀어 놓고 듣기'), h('p', { class: 'lead' }, list.length ? '배운 장면이 이어서 나와요. 밥 먹거나 쉴 때 틀어 놓으세요. 화면을 끄면 소리도 멈춰요.' : '11단계부터 나오는 장면 수업을 마치면 여기에 모여요.')));
+  const { list, scenes } = playlist();
+  const top = h('header', { class: 'page-head' }, h('div', { class: 'page-head__main' }, h('p', { class: 'kicker' }, '귀 훈련'), h('h1', { class: 'h1' }, '틀어 놓고 듣기'), h('p', { class: 'lead' }, list.length ? '배운 말이 이어서 나와요. 밥 먹거나 쉴 때 틀어 놓으세요. 화면을 끄면 소리도 멈춰요.' : '2단계부터 배운 문장이 여기에 모여요.')));
   if (!list.length) return h('div', { class: 'page' }, top, h('a', { class: 'btn btn--primary btn--lg btn--block', href: '#/course' }, '배우는 순서 보기'));
   let at = 0, text = false, lock = null, now = null;
   const box = h('div'), root = h('div', { class: 'page' }, top, box);
-  const items = list.map((l, i) => h('button', { class: 'seg__btn', type: 'button', onclick: () => go(i, true) }, l.sub));
+  const items = list.map((l, i) => h('button', { class: 'seg__btn', type: 'button', onclick: () => go(i, true) }, l.title));
   function go(i, start) {
     now?.halt(); at = i;
-    now = player(list[i].unit.talk, { text, onEnd: () => go((i + 1) % list.length, true) });
+    now = player(list[i].lines, { text, onEnd: () => go((i + 1) % list.length, true) });
     items.forEach((b, j) => b.classList.toggle('is-active', j === i));
-    clear(box).append(h('h2', { class: 'h2' }, list[i].sub), h('label', { class: 'scene__opt' }, h('input', { type: 'checkbox', checked: text || undefined, onchange: e => { text = e.target.checked; go(at); } }), ' 글자 보기'), now);
+    clear(box).append(h('h2', { class: 'h2' }, list[i].title), h('label', { class: 'scene__opt' }, h('input', { type: 'checkbox', checked: text || undefined, onchange: e => { text = e.target.checked; go(at); } }), ' 글자 보기'), now);
     if (start) { now.play(); navigator.wakeLock?.request('screen').then(w => { lock?.release(); lock = w; if (!root.isConnected) w.release(); }).catch(() => {}); }
   }
-  go(0);
-  root.append(h('section', { class: 'card' }, h('h2', { class: 'h2', style: { marginBottom: '12px' } }, '장면 고르기'), h('div', { class: 'scene__list' }, items)));
+  go(scenes ? 0 : list.length - 1); // 기초만 했으면 가장 최근에 배운 것부터
+  root.append(...[['장면', 0, scenes], ['기초에서 배운 말', scenes, list.length]].filter(([, a, b]) => b > a).map(([t, a, b], k) => h('details', { class: 'card', open: !k || undefined }, h('summary', { class: 'h2' }, `${t} ${b - a}개`), h('div', { class: 'scene__list', style: { marginTop: '12px' } }, items.slice(a, b)))));
   root._cleanup = () => { now?.halt(); lock?.release(); };
   return root;
 }

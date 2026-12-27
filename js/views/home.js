@@ -5,6 +5,7 @@ import { stamp } from '../ui.js';
 import { speak, jaVoices } from '../tts.js';
 import { course, nextLesson, lessonsToday, doneCount, isDone, minutes } from '../course.js';
 import { REVIEW_SIZE } from './lesson.js';
+import { playlist } from './scene.js';
 
 function welcome() {
   const note = h('p', { class: 'welcome__voice' });
@@ -68,7 +69,7 @@ export default function home() {
     })),
     cur ? h('p', { class: 'card__foot' }, h('b', null, `${cur.no}단계 ${cur.title}`), ` · ${doneCount(cur.lessons)} / ${cur.lessons.length}`) : null);
 
-  const movie = h('section', { class: 'card' }, h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, '자막 없이 보기까지')), h('div', { class: 'btnrow' }, h('a', { class: 'btn btn--ghost', href: '#/movie' }, '6개월 계획'), h('a', { class: 'btn btn--ghost', href: '#/ear' }, '🔊 귀 훈련')));
+  const movie = h('section', { class: 'card' }, h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, '자막 없이 보기까지')), h('div', { class: 'btnrow' }, h('a', { class: 'btn btn--ghost', href: '#/movie' }, '6개월 계획'), h('a', { class: 'btn btn--ghost', href: '#/ear' }, '🔊 귀 훈련'), playlist().list.length ? h('a', { class: 'btn btn--ghost', href: '#/scenes' }, '틀어 놓고 듣기') : null));
 
   const dow = (new Date(Date.now() - 4 * 3600000).getDay() + 6) % 7;
   const week = h('section', { class: 'card' },

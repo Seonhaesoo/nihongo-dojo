@@ -3,7 +3,7 @@ import { h, clear, modal, confirmDialog, toast, dayNum, weekdayKo, pct } from '.
 import * as store from './store.js';
 import { loadCourse, stages, lessons, words, nextLesson, doneCount, minutes } from './course.js';
 import { lessonView, reviewView, movieView, earView, phrasesView, exRow, REVIEW } from './lesson.js';
-import { scenesView } from './scene.js';
+import { scenesView, playlist } from './scene.js';
 import { speak, stop, hasVoice } from './tts.js';
 import { byId } from './course.js';
 
@@ -35,7 +35,7 @@ function homeView() {
     h('section', { class: 'card' }, h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, '어디쯤 왔나요'), h('a', { class: 'card__aside', href: '#/course' }, '전체 순서 →')),
       h('div', { class: 'track', role: 'img', 'aria-label': `${stages.length}단계 중 ${cur?.no || stages.length}단계` }, stages.map(s => h('span', { class: `track__seg${s === cur ? ' is-now' : ''}` }, h('i', { style: { width: `${doneCount(s.lessons) / s.lessons.length * 100}%` } })))),
       cur ? h('p', { class: 'card__foot' }, h('b', null, `${cur.no}단계 ${cur.title}`), ` · ${doneCount(cur.lessons)} / ${cur.lessons.length}`) : null),
-    h('section', { class: 'card' }, h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, '자막 없이 보기까지')), h('div', { class: 'btnrow' }, h('a', { class: 'btn btn--ghost', href: '#/movie' }, '6개월 계획'), h('a', { class: 'btn btn--ghost', href: '#/ear' }, '🔊 귀 훈련'))),
+    h('section', { class: 'card' }, h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, '자막 없이 보기까지')), h('div', { class: 'btnrow' }, h('a', { class: 'btn btn--ghost', href: '#/movie' }, '6개월 계획'), h('a', { class: 'btn btn--ghost', href: '#/ear' }, '🔊 귀 훈련'), playlist().list.length ? h('a', { class: 'btn btn--ghost', href: '#/scenes' }, '틀어 놓고 듣기') : null)),
     h('section', { class: 'card' }, h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, '이번 주 출석'), h('span', { class: 'card__aside' }, `${store.streak()}일 이어서`)),
       h('div', { class: 'week' }, Array.from({ length: 7 }, (_, i) => { const n = today - dow + i, on = store.active(n); return h('div', { class: `week__cell${n === today ? ' is-today' : ''}${n > today ? ' is-future' : ''}` }, h('span', { class: 'week__dow' }, weekdayKo(n)), stampEl(on ? '好' : '', 'sm', !on)); }))));
 }
