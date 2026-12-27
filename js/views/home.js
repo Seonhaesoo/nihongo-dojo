@@ -1,107 +1,79 @@
-// 홈 (道場): 오늘의 수련, 복습 대기, 출석 도장, 진도
-import { h, ruby, dayNum, dateKey, weekdayKo, pct, modal } from '../util.js';
-import { db, dayMeta, weekMeta, daySteps, totalDays } from '../data.js';
+// 첫 화면: 오늘 할 것 하나만 크게. 아래에 오늘 순서, 어디쯤 왔는지, 출석.
+import { h, dayNum, weekdayKo, modal } from '../util.js';
 import * as store from '../store.js';
-import { progressBar, stamp, japaneseDate } from '../ui.js';
+import { stamp } from '../ui.js';
 import { speak, jaVoices } from '../tts.js';
+import { course, nextLesson, lessonsToday, doneCount, isDone, minutes } from '../course.js';
+import { REVIEW_SIZE } from './lesson.js';
 
 function welcome() {
-  const voiceNote = h('p', { class: 'welcome__voice' });
+  const note = h('p', { class: 'welcome__voice' });
+  const first = nextLesson();
   const m = modal(h('div', { class: 'welcome' },
-    h('p', { class: 'kicker' }, 'ようこそ · 환영합니다'),
-    h('h2', { class: 'h1' }, '오늘부터 12주, 매일 도장 하나'),
+    h('h2', { class: 'h1' }, '처음이어도 괜찮아요'),
     h('ol', { class: 'steps-guide' },
-      h('li', null, h('b', null, '오늘의 수련'), '을 누르면 그날 할 일이 순서대로 나옵니다. 하루 90~120분이 목표입니다.'),
-      h('li', null, h('b', null, '복습이 먼저'), '입니다. 어제 배운 것이 오늘 복습 카드로 돌아옵니다. 잊을 만하면 다시 보여 주는 것이 이 코스의 핵심입니다.'),
-      h('li', null, h('b', null, '소리 내어'), ' 따라 읽으세요. 마무리 테스트에서 80점을 넘기면 그날의 도장이 찍힙니다.')),
+      h('li', null, h('b', null, '빨간 버튼만 누르세요.'), ' 배울 것이 순서대로 나와요.'),
+      h('li', null, h('b', null, '수업 하나는 5~10분.'), ' 하루에 세 개면 충분해요.'),
+      h('li', null, h('b', null, '읽는 소리는 한글로'), ' 적어 두었어요. 글자를 몰라도 시작할 수 있어요.')),
     h('div', { class: 'welcome__sound' },
-      h('button', { class: 'btn btn--ghost', onclick: () => { speak('こんにちは。いっしょにがんばりましょう。'); voiceNote.textContent = jaVoices().length ? '“곤니치와, 잇쇼니 간바리마쇼-”가 들리면 준비 완료입니다.' : '일본어 음성이 없는 기기입니다. 설정 화면의 안내를 확인해 주세요.'; } }, '🔊 소리가 나오는지 확인'),
-      voiceNote),
-    h('button', { class: 'btn btn--primary btn--lg btn--block', onclick: () => m.close() }, '시작하기')),
+      h('button', { class: 'btn btn--ghost', onclick: () => { speak('こんにちは。'); note.textContent = jaVoices().length ? '“곤니치와”가 들리면 준비 끝이에요.' : '이 기기에는 일본어 음성이 없어요. 설정에서 넣는 방법을 볼 수 있어요.'; } }, '🔊 소리 확인'), note),
+    h('button', { class: 'btn btn--primary btn--lg btn--block', onclick: () => { m.close(); if (first) location.hash = `#/lesson/${first.id}`; } }, '첫 수업 시작'),
+    h('button', { class: 'btn btn--ghost btn--block', onclick: () => { m.close(); location.hash = '#/course'; } }, '글자는 읽을 줄 알아요')),
     { onClose: () => store.setSetting('welcomed', true) });
 }
 
 export default function home() {
-  const total = totalDays();
-  const cur = store.currentDay(total);
-  const meta = dayMeta(cur) || {};
-  const week = weekMeta(meta.week) || {};
-  const steps = daySteps(cur);
-  const doneSteps = steps.filter(s => store.isStepDone(cur, s.key)).length;
-  const due = store.dueCards().length;
-  const streak = store.streak();
-  const completed = store.completedCount();
-  const today = dayNum();
-  const finishedToday = (store.logFor(today)?.days || []).length;
-  const allDone = completed >= total;
-  const started = store.getState().startDay !== null;
+  const { stages, lessons } = course();
+  const nx = nextLesson();
+  const goal = store.settings().dailyGoal;
+  const today = dayNum(), log = store.logFor(today);
+  const due = store.dueCards().length, reviewed = log?.reviews || 0;
+  const did = lessonsToday();
+  const needReview = due > 0 && reviewed < REVIEW_SIZE;
 
-  // 페이스: 시작 후 경과일 대비 완료한 Day
-  const elapsed = store.daysSinceStart();
-  const paceDiff = completed - Math.max(0, elapsed - 1);
-  const pace = !started ? '오늘이 1일째입니다. 첫 도장을 찍어 보세요.'
-    : paceDiff >= 1 ? `계획보다 ${paceDiff}일 앞서 있습니다. 이 기세로!`
-    : paceDiff >= -1 ? '계획대로 가고 있습니다.'
-    : `계획보다 ${-paceDiff}일 늦었습니다. 오늘 두 Day를 해치워 보세요.`;
+  // 오늘 순서: 복습 → 마친 수업 → 남은 수업
+  const rest = nx ? lessons.slice(lessons.indexOf(nx)).filter(l => !isDone(l)).slice(0, Math.max(0, goal - did.length)) : [];
+  const allDone = !needReview && !rest.length;
+  const main = needReview ? { href: '#/quick', kicker: '먼저 할 것', title: `어제까지 배운 것 ${Math.min(due, REVIEW_SIZE)}개 복습`, sub: '고르는 문제예요. 5분이면 끝나요.', cta: '복습 시작' }
+    : nx ? { href: `#/lesson/${nx.id}`, kicker: `${nx.stage.no}단계 · ${nx.unit.title}`, title: nx.title, sub: nx.sub, cta: allDone ? '하나 더 하기' : did.length ? '다음 수업 시작' : '오늘 수업 시작', aside: `약 ${minutes(nx)}분` }
+      : { href: '#/course', kicker: '모두 마쳤어요', title: `수업 ${lessons.length}개를 다 했어요`, sub: '복습은 계속 나와요. N5 모의고사도 풀어 보세요.', cta: '과정 보기' };
 
-  const hero = h('section', { class: 'hero card card--ink' },
-    h('span', { class: 'hero__mark', 'aria-hidden': 'true' }, week.belt || '道'),
-    h('div', { class: 'hero__top' },
-      h('p', { class: 'kicker kicker--light' }, allDone ? '全課程修了' : `${meta.week || 1}주차 · ${week.title || ''}`),
-      h('p', { class: 'hero__day' }, 'Day ', h('b', null, String(cur)), h('small', null, ` / ${total}`))),
-    h('h2', { class: 'hero__title', html: ruby(allDone ? '12주 과정을 모두 마쳤습니다' : (meta.title || '')) }),
-    meta.theme && !allDone ? h('p', { class: 'hero__theme' }, `어휘 테마 · ${meta.theme}`) : null,
-    h('div', { class: 'hero__steps' }, steps.map(s => h('span', { class: `dot${store.isStepDone(cur, s.key) ? ' is-done' : ''}`, title: s.label }, s.icon))),
-    h('div', { class: 'hero__cta' },
-      h('a', { class: 'btn btn--primary btn--lg', href: allDone ? '#/final' : `#/day/${cur}` }, allDone ? '수료증 보기' : doneSteps ? '이어서 수련하기' : '오늘의 수련 시작'),
-      h('span', { class: 'hero__hint' }, finishedToday ? `오늘 Day ${finishedToday}개 완료 — 더 달릴 수 있습니다` : `${doneSteps} / ${steps.length} 단계 완료`)));
+  const hero = h('section', { class: 'now card card--ink' },
+    h('p', { class: 'kicker kicker--light' }, main.kicker),
+    h('h1', { class: 'now__title jp' }, main.title),
+    h('p', { class: 'now__sub jp' }, main.sub),
+    h('a', { class: 'btn btn--primary btn--lg btn--block', href: main.href }, main.cta),
+    main.aside ? h('p', { class: 'now__aside' }, main.aside) : null);
 
-  const tiles = h('section', { class: 'tiles' },
-    h('a', { class: `tile${due ? ' tile--alert' : ''}`, href: '#/review' },
-      h('span', { class: 'tile__num' }, String(due)), h('span', { class: 'tile__label' }, '복습 대기'), h('span', { class: 'tile__ja' }, '復習')),
-    h('a', { class: 'tile', href: '#/stats' },
-      h('span', { class: 'tile__num' }, String(streak), h('small', null, '일')), h('span', { class: 'tile__label' }, '연속 출석'), h('span', { class: 'tile__ja' }, '連続')),
-    h('a', { class: 'tile', href: '#/plan' },
-      h('span', { class: 'tile__num' }, `${pct(completed, total)}`, h('small', null, '%')), h('span', { class: 'tile__label' }, `진도 ${completed}/${total}`), h('span', { class: 'tile__ja' }, '進度')));
+  const row = (state, title, sub, href) => h('li', null, h(href ? 'a' : 'div', { class: `path__row${state === 'done' ? ' is-done' : ''}${state === 'now' ? ' is-now' : ''}`, href },
+    h('span', { class: 'path__mark' }, state === 'done' ? '✓' : ''), h('span', { class: 'path__text' }, h('b', null, title), sub ? h('small', { class: 'jp' }, sub) : null)));
+  const rows = [];
+  if (needReview) rows.push(row('now', `복습 ${Math.min(due, REVIEW_SIZE)}개`, null, '#/quick'));
+  else if (reviewed) rows.push(row('done', '복습', `${reviewed}번 풀었어요`));
+  did.forEach(l => rows.push(row('done', l.title, l.sub, `#/lesson/${l.id}`)));
+  rest.forEach((l, i) => rows.push(row(!needReview && i === 0 ? 'now' : '', l.title, l.sub, `#/lesson/${l.id}`)));
+  const list = h('section', { class: 'card' },
+    h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, allDone && did.length ? '오늘 할 일을 다 했어요' : '오늘 할 것'), h('a', { class: 'card__aside', href: '#/settings' }, `하루 ${goal}개`)),
+    h('ol', { class: 'path__list' }, rows));
 
-  // 이번 주 출석 도장 (월~일)
-  const dow = (new Date(Date.now() - 4 * 3600000).getDay() + 6) % 7; // 월=0
-  const monday = today - dow;
-  const strip = h('section', { class: 'card' },
-    h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, '이번 주 출석부'), h('span', { class: 'card__aside jp', html: ruby('{出席簿|しゅっせきぼ}') })),
-    h('div', { class: 'week' }, Array.from({ length: 7 }, (_, i) => {
-      const n = monday + i;
-      const log = store.logFor(n);
-      const active = !!log && (log.reviews > 0 || log.newCards > 0 || log.quiz > 0 || log.days.length > 0);
-      const cleared = log?.days?.length || 0;
-      return h('div', { class: `week__cell${n === today ? ' is-today' : ''}${n > today ? ' is-future' : ''}` },
-        h('span', { class: 'week__dow' }, weekdayKo(n)),
-        active ? stamp(cleared ? '済' : '学', { size: 'sm', title: cleared ? `Day ${log.days.join(', ')} 완료` : '복습만 한 날' }) : stamp('', { size: 'sm', ghost: true }),
-        h('span', { class: 'week__date' }, dateKey(n).slice(8)));
+  const cur = nx?.stage;
+  const where = h('section', { class: 'card' },
+    h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, '어디쯤 왔나요'), h('a', { class: 'card__aside', href: '#/course' }, '전체 순서 →')),
+    h('div', { class: 'track', role: 'img', 'aria-label': `${stages.length}단계 중 ${cur ? cur.no : stages.length}단계` }, stages.map(s => {
+      const p = doneCount(s.lessons) / s.lessons.length;
+      return h('span', { class: `track__seg${s === cur ? ' is-now' : ''}` }, h('i', { style: { width: `${p * 100}%` } }));
     })),
-    h('p', { class: 'card__foot' }, pace));
+    cur ? h('p', { class: 'card__foot' }, h('b', null, `${cur.no}단계 ${cur.title}`), ` · ${doneCount(cur.lessons)} / ${cur.lessons.length}`) : null);
 
-  // 영역별 진도
-  const count = pred => store.cardCounts(pred).total;
-  const isType = (type, extra = () => true) => id => { const it = db.items.get(id); return !!it && !id.includes('#') && it.type === type && extra(it); };
-  const lessonsDone = db.grammar.filter(g => store.isLessonDone(g.id)).length;
-  const progress = h('section', { class: 'card' },
-    h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, '쌓아 올린 것'), h('a', { class: 'card__aside', href: '#/stats' }, '기록 자세히 →')),
-    h('div', { class: 'meters' },
-      progressBar(count(isType('kana', k => k.script === 'hiragana')), db.kana.filter(k => k.script === 'hiragana').length, { label: '히라가나' }),
-      progressBar(count(isType('kana', k => k.script === 'katakana')), db.kana.filter(k => k.script === 'katakana').length, { label: '가타카나' }),
-      progressBar(count(isType('vocab')), db.vocab.length, { label: '어휘', tone: 'ai' }),
-      progressBar(count(isType('kanji')), db.kanji.length, { label: '한자', tone: 'ai' }),
-      progressBar(lessonsDone, db.grammar.length, { label: '문법 레슨', tone: 'matcha' })));
+  const dow = (new Date(Date.now() - 4 * 3600000).getDay() + 6) % 7;
+  const week = h('section', { class: 'card' },
+    h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, '이번 주 출석'), h('a', { class: 'card__aside', href: '#/stats' }, `${store.streak()}일 이어서 →`)),
+    h('div', { class: 'week' }, Array.from({ length: 7 }, (_, i) => {
+      const n = today - dow + i, l = store.logFor(n);
+      const on = !!l && (l.reviews > 0 || l.newCards > 0 || l.quiz > 0 || l.lessons > 0 || l.days.length > 0);
+      return h('div', { class: `week__cell${n === today ? ' is-today' : ''}${n > today ? ' is-future' : ''}` }, h('span', { class: 'week__dow' }, weekdayKo(n)), stamp(on ? '済' : '', { size: 'sm', ghost: !on }));
+    })));
 
-  if (!started && !store.settings().welcomed) setTimeout(welcome, 350);
-
-  return h('div', { class: 'page page--home' },
-    h('header', { class: 'masthead' },
-      h('div', null,
-        h('p', { class: 'masthead__date jp', html: ruby(japaneseDate(new Date(Date.now() - 4 * 3600000))) }),
-        h('h1', { class: 'masthead__title' }, '일본어 도장'),
-        h('p', { class: 'masthead__sub' }, '매일 도장 찍는 12주 집중 코스')),
-      h('span', { class: 'masthead__tate', 'aria-hidden': 'true' }, '日本語道場')),
-    hero, tiles, strip, progress);
+  if (store.getState().startDay === null && !store.settings().welcomed) setTimeout(() => { if ((location.hash || '#/') === '#/') welcome(); }, 300);
+  return h('div', { class: 'page page--home' }, h('p', { class: 'brand' }, '일본어 도장'), hero, list, where, week);
 }

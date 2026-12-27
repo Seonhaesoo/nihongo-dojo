@@ -2,8 +2,9 @@
 import { h, clear, ruby, rich, esc, shuffle, sample, hasKanji, stripMarkup, confirmDialog } from './util.js';
 import { db } from './data.js';
 import { speak, autoSpeak, canListen } from './tts.js';
-import { recordAnswer } from './store.js';
+import { recordAnswer, settings } from './store.js';
 import { normalizeKana } from './romaji.js';
+import { wordHangul, sentenceHangul } from './hangul.js';
 import { conjugate, distractors as conjDistractors } from './conjugate.js';
 
 // ───────── 보기(오답) 고르기 ─────────
@@ -27,11 +28,44 @@ function mixChoices(correct, wrongs) {
 }
 const wordHtml = v => hasKanji(v.jp) ? `<ruby>${esc(v.jp)}<rt>${esc(v.kana)}</rt></ruby>` : esc(v.jp);
 
+/** 한글 발음 (설정에서 끌 수 있다) */
+export const sayHtml = s => (settings().hangul && s ? `<span class="say">${esc(s)}</span>` : '');
+
+/** 문장 뜻 고르기 / 뜻에 맞는 문장 고르기. ex: { jp, ko }, pool: 같은 모양의 다른 예문 */
+export function sentenceQuestion(ex, pool, { reverse = false, itemId } = {}) {
+  const key = reverse ? 'jp' : 'ko';
+  const seen = new Set([ex[key]]);
+  const near = (a, b) => Math.abs(a.length - b.length);
+  const cands = shuffle(pool).filter(p => !seen.has(p[key]) && p.ko !== ex.ko && p.jp !== ex.jp && seen.add(p[key])).sort((a, b) => near(a[key], ex[key]) - near(b[key], ex[key])).slice(0, 5);
+  const others = sample(cands, 2);
+  if (!others.length) return null;
+  const jpHtml = e => `<span class="jp">${ruby(e.jp)}</span>`;
+  const say = sentenceHangul(ex.jp);
+  return { kind: 'choice', itemId, label: reverse ? '일본어로는?' : '무슨 뜻일까요?', speak: ex.jp,
+    promptHtml: reverse ? `<span class="quiz__sentence ko">${esc(ex.ko)}</span>` : `<span class="quiz__sentence jp">${ruby(ex.jp)}</span>${sayHtml(say)}`,
+    afterHtml: `<div class="ex"><p class="ex__jp jp">${ruby(ex.jp)}</p>${sayHtml(say)}<p class="ex__ko">${esc(ex.ko)}</p></div>`,
+    choices: mixChoices({ html: reverse ? jpHtml(ex) : esc(ex.ko) }, others.map(p => ({ html: reverse ? jpHtml(p) : esc(p.ko) }))) };
+}
+
+/** 가나로 적힌 단어를 소리 내어 읽기: { kana, ko } */
+export function readWordQuestion(w, pool) {
+  const say = wordHangul(w);
+  const others = [], seen = new Set([say]);
+  for (const p of shuffle(pool).sort((a, b) => Math.abs(a.kana.length - w.kana.length) - Math.abs(b.kana.length - w.kana.length))) {
+    const s = wordHangul(p);
+    if (!seen.has(s)) { seen.add(s); others.push(s); }
+    if (others.length >= 3) break;
+  }
+  return { kind: 'choice', label: '어떻게 읽을까요?', promptHtml: `<span class="quiz__word jp">${esc(w.kana)}</span>`, speak: w.kana,
+    afterHtml: `<p class="quiz__reveal"><span class="jp">${esc(w.kana)}</span> · ${esc(w.ko)}</p>`,
+    choices: mixChoices({ html: esc(say) }, others.map(s => ({ html: esc(s) }))) };
+}
+
 // ───────── 가나 ─────────
 export function kanaQuestion(k, mode, pool = db.kana) {
   const same = pool.filter(p => p.script === k.script);
   const prefer = p => (k.confuse?.includes(p.kana) ? 5 : 0) + (p.row === k.row ? 2 : 0) + (p.col === k.col ? 1 : 0) + (p.group === k.group ? 2 : 0);
-  const readLabel = p => `<b>${esc(p.romaji)}</b><small>${esc(p.ko)}</small>`;
+  const readLabel = p => `<b>${esc(p.ko.replace(/\(.*\)/, ''))}</b><small>${esc(p.romaji)}</small>`;
   if (mode === 'type') {
     return { kind: 'input', itemId: k.id, label: '이 글자의 발음을 로마자로 입력하세요', promptHtml: `<span class="glyph glyph--xl">${esc(k.kana)}</span>`,
       accept: [normalizeKana(k.kana)], raw: [k.romaji], answerHtml: `<b>${esc(k.romaji)}</b> · ${esc(k.ko)}`, speak: k.kana, placeholder: 'romaji' };
@@ -39,8 +73,8 @@ export function kanaQuestion(k, mode, pool = db.kana) {
   if (mode === 'r2k' || mode === 'listen') {
     const others = pickOthers(same, k, p => p.romaji, 3, prefer);
     return { kind: 'choice', itemId: k.id, label: mode === 'listen' ? '들리는 소리의 글자를 고르세요' : '이 발음의 글자를 고르세요',
-      promptHtml: mode === 'listen' ? '<span class="quiz__ear">🔊</span>' : `<span class="quiz__big">${esc(k.romaji)}</span><span class="quiz__sub">${esc(k.ko)}</span>`,
-      speakOnShow: mode === 'listen' ? k.kana : null, replay: mode === 'listen' ? k.kana : null, revealHtml: `<span class="quiz__big">${esc(k.romaji)}</span><span class="quiz__sub">${esc(k.ko)}</span>`, speak: k.kana, glyphChoices: true,
+      promptHtml: mode === 'listen' ? '<span class="quiz__ear">🔊</span>' : `<span class="quiz__big">${esc(k.ko.replace(/\(.*\)/, ''))}</span><span class="quiz__sub">${esc(k.romaji)}</span>`,
+      speakOnShow: mode === 'listen' ? k.kana : null, replay: mode === 'listen' ? k.kana : null, revealHtml: `<span class="quiz__big">${esc(k.ko.replace(/\(.*\)/, ''))}</span><span class="quiz__sub">${esc(k.romaji)}</span>`, speak: k.kana, glyphChoices: true,
       choices: mixChoices({ html: `<span class="glyph">${esc(k.kana)}</span>` }, others.map(p => ({ html: `<span class="glyph">${esc(p.kana)}</span>` }))) };
   }
   const others = pickOthers(same, k, p => p.romaji, 3, prefer);
@@ -51,7 +85,7 @@ export function kanaQuestion(k, mode, pool = db.kana) {
 // ───────── 어휘 ─────────
 export function vocabQuestion(v, mode, pool = db.vocab) {
   const prefer = p => (p.pos === v.pos ? 3 : 0) + (p.set && p.set === v.set ? 3 : 0) + (Math.abs((p.day || 0) - (v.day || 0)) <= 7 ? 2 : 0);
-  const after = v.ex ? `<div class="ex"><p class="ex__jp jp">${ruby(v.ex.jp)}</p><p class="ex__ko">${esc(v.ex.ko)}</p></div>` : '';
+  const after = v.ex ? `<div class="ex"><p class="ex__jp jp">${ruby(v.ex.jp)}</p>${sayHtml(sentenceHangul(v.ex.jp))}<p class="ex__ko">${esc(v.ex.ko)}</p></div>` : '';
   if (mode === 'read' && hasKanji(v.jp)) {
     const others = pickOthers(pool.filter(p => hasKanji(p.jp)), v, p => p.kana, 3, p => prefer(p) + (Math.abs(p.kana.length - v.kana.length) <= 1 ? 3 : 0));
     return { kind: 'choice', itemId: v.id, label: '읽는 법을 고르세요', promptHtml: `<span class="quiz__word jp">${esc(v.jp)}</span><span class="quiz__sub">${esc(v.ko)}</span>`, speak: v.kana, afterHtml: after,
@@ -69,8 +103,8 @@ export function vocabQuestion(v, mode, pool = db.vocab) {
   const others = pickOthers(pool, v, p => p.ko, 3, prefer);
   const listen = mode === 'listen';
   return { kind: 'choice', itemId: v.id, label: listen ? '듣고 뜻을 고르세요' : '뜻을 고르세요',
-    promptHtml: listen ? '<span class="quiz__ear">🔊</span>' : `<span class="quiz__word jp">${wordHtml(v)}</span>`,
-    speakOnShow: listen ? v.kana : null, replay: listen ? v.kana : null, revealHtml: `<span class="quiz__word jp">${wordHtml(v)}</span>`, speak: v.kana, afterHtml: (listen ? `<p class="quiz__reveal jp">${wordHtml(v)}</p>` : '') + after,
+    promptHtml: listen ? '<span class="quiz__ear">🔊</span>' : `<span class="quiz__word jp">${wordHtml(v)}</span>${sayHtml(wordHangul(v))}`,
+    speakOnShow: listen ? v.kana : null, replay: listen ? v.kana : null, revealHtml: `<span class="quiz__word jp">${wordHtml(v)}</span>`, speak: v.kana, afterHtml: (listen ? `<p class="quiz__reveal jp">${wordHtml(v)}</p>${sayHtml(wordHangul(v))}` : '') + after,
     choices: mixChoices({ html: esc(v.ko) }, others.map(p => ({ html: esc(p.ko) }))) };
 }
 
@@ -161,6 +195,7 @@ export function runQuiz(root, questions, opts = {}) {
 
   function finishOne(entry, ok) {
     if (entry.first) { done++; if (ok) right++; else if (entry.q.itemId) wrongIds.add(entry.q.itemId); recordAnswer(entry.q.itemId, ok); }
+    opts.onAnswer?.(entry.q, ok, entry.first);
     if (!ok && opts.requeue) queue.splice(Math.min(queue.length, 3), 0, { q: reshuffle(entry.q), first: false });
   }
   function reshuffle(q) { return q.kind === 'choice' && !q.fixedOrder ? { ...q, choices: shuffle(q.choices) } : q; }
@@ -181,13 +216,13 @@ export function runQuiz(root, questions, opts = {}) {
   function feedback(entry, ok, extraHtml = '') {
     const q = entry.q;
     const box = h('div', { class: `quiz__feedback ${ok ? 'is-right' : 'is-wrong'}` },
-      h('p', { class: 'quiz__verdict' }, ok ? '正解！ 정답' : '不正解… 오답'),
+      h('p', { class: 'quiz__verdict' }, ok ? '맞았어요' : '아쉬워요. 정답은 초록색이에요'),
       extraHtml ? h('div', { html: extraHtml }) : null,
       q.explainHtml ? h('p', { class: 'quiz__explain', html: q.explainHtml }) : null,
       q.afterHtml ? h('div', { html: q.afterHtml }) : null);
     body.append(box);
     if (q.speak) autoSpeak(q.speak);
-    const btn = h('button', { class: 'btn btn--primary btn--block btn--lg', onclick: next }, queue.length ? '다음' : '결과 보기');
+    const btn = h('button', { class: 'btn btn--primary btn--block btn--lg', onclick: next }, queue.length ? '다음' : '마치기');
     foot.append(btn);
     btn.focus({ preventScroll: true });
     box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });

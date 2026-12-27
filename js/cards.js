@@ -1,10 +1,12 @@
 // 항목 상세 카드 (새 학습 화면과 자료실 모달이 함께 쓴다)
 import { h, ruby, rich, esc, hasKanji } from './util.js';
 import { db } from './data.js';
-import { speakBtn, exampleBlock, wordRuby } from './ui.js';
+import { speakBtn, exampleBlock, wordRuby, sayLine } from './ui.js';
+import { wordHangul, kanaHangul } from './hangul.js';
+import { HINTS } from './hints.js';
 import { strokePlayer, writePad } from './stroke.js';
 import { conjugate, VERB_FORMS, ADJ_FORMS } from './conjugate.js';
-import { getCard } from './store.js';
+import { getCard, settings } from './store.js';
 import { fmtInterval, dayNum } from './util.js';
 
 const SCRIPT_KO = { hiragana: '히라가나', katakana: '가타카나' };
@@ -31,13 +33,14 @@ export function kanaDetail(k, { withSrs = false } = {}) {
     h('div', { class: 'detail__hero' },
       h('span', { class: 'glyph glyph--hero' }, k.kana),
       h('div', { class: 'detail__read' },
-        h('span', { class: 'detail__romaji' }, k.romaji), h('span', { class: 'detail__ko' }, k.ko),
+        h('span', { class: 'detail__romaji' }, k.ko.replace(/\(.*\)/, '')), h('span', { class: 'detail__ko' }, k.romaji),
         speakBtn(k.kana),
         h('span', { class: 'chips' }, h('span', { class: 'chip' }, SCRIPT_KO[k.script]), h('span', { class: 'chip chip--soft' }, GROUP_KO[k.group] || k.group)))),
+    HINTS[k.id] ? h('p', { class: 'callout callout--hint' }, h('b', null, '이렇게 외워요 '), HINTS[k.id]) : null,
     k.tip ? h('p', { class: 'callout', html: `<b>발음</b> ${rich(k.tip)}` }) : null,
     k.confuse?.length ? h('p', { class: 'callout callout--warn' }, h('b', null, '헷갈리는 글자 '), k.confuse.map(c => h('span', { class: 'glyph glyph--inline' }, c))) : null,
     k.word ? h('div', { class: 'detail__word' }, h('span', { class: 'kicker' }, '단어로 읽기'),
-      h('p', { class: 'detail__wordline' }, h('span', { class: 'jp detail__wordjp' }, k.word.kana), speakBtn(k.word.kana, { small: true }), h('span', { class: 'detail__wordko' }, k.word.ko)))
+      h('p', { class: 'detail__wordline' }, h('span', { class: 'jp detail__wordjp' }, k.word.kana), speakBtn(k.word.kana, { small: true }), settings().hangul ? h('span', { class: 'say' }, kanaHangul(k.word.kana)) : null, h('span', { class: 'detail__wordko' }, k.word.ko)))
       : k.rare ? h('p', { class: 'callout' }, k.rare) : null,
     practiceTabs(k.kana),
     withSrs ? srsLine(k.id) : null);
@@ -61,6 +64,7 @@ export function vocabDetail(v, { withSrs = false } = {}) {
     h('div', { class: 'detail__hero detail__hero--word' },
       h('p', { class: 'detail__kana jp' }, hasKanji(v.jp) ? v.kana : ''),
       h('h2', { class: 'detail__jp jp' }, v.jp),
+      sayLine(wordHangul(v)),
       h('div', { class: 'detail__meta' }, speakBtn(v.kana), h('span', { class: 'chip' }, v.pos), v.set ? h('span', { class: 'chip chip--soft' }, v.set) : null, h('span', { class: 'chip chip--soft' }, `Day ${v.day}`))),
     h('p', { class: 'detail__meaning' }, v.ko),
     masu ? h('p', { class: 'detail__masu jp' }, h('span', { class: 'kicker' }, 'ます형 '), h('span', { html: hasKanji(masu.jp) ? `<ruby>${esc(masu.jp)}<rt>${esc(masu.kana)}</rt></ruby>` : esc(masu.jp) })) : null,

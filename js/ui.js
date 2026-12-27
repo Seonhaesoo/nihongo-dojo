@@ -1,6 +1,11 @@
 // 여러 화면이 같이 쓰는 작은 UI 조각들
 import { h, ruby, esc, pct, hasKanji } from './util.js';
 import { speak } from './tts.js';
+import { settings } from './store.js';
+import { sentenceHangul } from './hangul.js';
+
+/** 한글 발음 한 줄 */
+export const sayLine = s => (settings().hangul && s ? h('p', { class: 'say' }, s) : null);
 
 export function pageHead({ kicker, title, tate, lead, back, right }) {
   return h('header', { class: 'page-head' },
@@ -37,6 +42,7 @@ export function exampleBlock(ex, { speakable = true } = {}) {
   if (!ex) return null;
   return h('div', { class: 'ex' },
     h('p', { class: 'ex__jp jp', html: ruby(ex.jp) }, speakable ? speakBtn(ex.jp, { small: true }) : null),
+    sayLine(sentenceHangul(ex.jp)),
     h('p', { class: 'ex__ko' }, ex.ko));
 }
 

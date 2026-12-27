@@ -5,6 +5,8 @@ import { loadAll } from './data.js';
 import { stop as stopSpeech } from './tts.js';
 
 import home from './views/home.js';
+import courseView from './views/course.js';
+import { lessonView, quickReview } from './views/lesson.js';
 import plan from './views/plan.js';
 import day from './views/day.js';
 import learn from './views/learn.js';
@@ -22,6 +24,9 @@ import final from './views/final.js';
 
 const ROUTES = [
   [/^\/$/, home, 'home'],
+  [/^\/course$/, courseView, 'plan'],
+  [/^\/lesson\/([\w-]+)$/, lessonView, 'focus'],
+  [/^\/quick$/, quickReview, 'focus'],
   [/^\/plan$/, plan, 'plan'],
   [/^\/day\/(\d+)$/, day, 'plan'],
   [/^\/learn\/(\d+)\/(kana|vocab|kanji)$/, learn, 'focus'],
@@ -45,9 +50,9 @@ const ROUTES = [
 ];
 
 const NAV = [
-  { key: 'home', href: '#/', ja: '道場', ko: '홈' },
-  { key: 'plan', href: '#/plan', ja: '計画', ko: '플랜' },
-  { key: 'review', href: '#/review', ja: '復習', ko: '복습' },
+  { key: 'home', href: '#/', ja: '今日', ko: '오늘' },
+  { key: 'plan', href: '#/course', ja: '順番', ko: '과정' },
+  { key: 'review', href: '#/quick', ja: '復習', ko: '복습' },
   { key: 'lib', href: '#/lib', ja: '書庫', ko: '자료실' },
   { key: 'settings', href: '#/settings', ja: '設定', ko: '설정' }
 ];
@@ -69,7 +74,7 @@ function drawRail(active) {
   clear(railEl).append(
     h('a', { class: 'rail__brand', href: '#/', 'aria-label': '일본어 도장 홈' }, h('span', { class: 'rail__seal' }, '道')),
     ...NAV.map(n => h('a', { class: `rail__item${n.key === active ? ' is-active' : ''}`, href: n.href },
-      h('span', { class: 'rail__ja' }, n.ja), h('span', { class: 'rail__ko' }, n.ko),
+      h('span', { class: 'rail__ko' }, n.ko), h('span', { class: 'rail__ja', 'aria-hidden': 'true' }, n.ja),
       n.key === 'review' && due ? h('span', { class: 'rail__badge' }, due > 99 ? '99+' : String(due)) : null)));
 }
 

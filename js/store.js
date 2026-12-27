@@ -10,13 +10,15 @@ const DEFAULT_SETTINGS = {
   ttsRate: 0.9,
   ttsVoice: '',
   autoSpeak: true,
+  hangul: true,           // 일본어 밑에 한글 발음 보이기
+  dailyGoal: 3,           // 하루에 할 수업 수
   reverseCards: false,    // 한→일 카드도 만들기
   sessionSize: 60,        // 복습 한 세션의 최대 카드 수
   glyphFont: 'klee'       // klee | gothic | mincho
 };
 
 function fresh() {
-  return { version: 1, createdAt: new Date().toISOString(), startDay: null, settings: { ...DEFAULT_SETTINGS }, cards: {}, days: {}, log: {}, itemStats: {}, lessons: {} };
+  return { version: 1, createdAt: new Date().toISOString(), startDay: null, settings: { ...DEFAULT_SETTINGS }, cards: {}, days: {}, log: {}, itemStats: {}, lessons: {}, course: { done: {} } };
 }
 
 let state = fresh();
@@ -121,6 +123,8 @@ export function weakItems(limit = 20) {
 
 // ── 레슨(문법·발음) 통과 기록 ──
 export function markLesson(id, score) { touchStart(); (state.lessons ||= {})[id] = { score, at: dayNum() }; save(); emit(); }
+/** 차근차근 과정의 수업을 하나 마쳤다 (출석으로 친다) */
+export function touchLesson() { touchStart(); const l = todayLog(); l.lessons = (l.lessons || 0) + 1; save(); emit(); }
 export function isLessonDone(id) { return !!state.lessons?.[id] || `${id}#0` in state.cards; }
 
 // ── Day 진행 ──
@@ -155,7 +159,7 @@ export function completedCount() { return Object.values(state.days).filter(d => 
 // ── 출석(스트릭) ──
 function activeOn(key) {
   const l = state.log[key];
-  return !!l && (l.reviews > 0 || l.newCards > 0 || l.quiz > 0 || l.days.length > 0);
+  return !!l && (l.reviews > 0 || l.newCards > 0 || l.quiz > 0 || l.lessons > 0 || l.days.length > 0);
 }
 export function streak() {
   let n = dayNum(), count = 0;

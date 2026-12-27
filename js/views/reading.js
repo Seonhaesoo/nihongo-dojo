@@ -5,6 +5,7 @@ import * as store from '../store.js';
 import { pageHead, speakBtn, emptyState, stamp } from '../ui.js';
 import { speak, stop } from '../tts.js';
 import { checkDayComplete } from './day.js';
+import { course, finishLesson, nextLesson } from '../course.js';
 
 export function readingList() {
   const row = (href, num, title, sub, done) => h('li', null, h('a', { class: 'row', href },
@@ -40,7 +41,15 @@ function questionBlock(questions, { jp = true, onAllAnswered }) {
   }));
 }
 
-function finishPanel(dayCtx, key, right, total, back) {
+function finishPanel(dayCtx, key, right, total, back, lessonId) {
+  const lesson = lessonId && course().byId.get(lessonId);
+  if (lesson) {
+    finishLesson(lesson);
+    const nx = nextLesson();
+    return h('div', { class: 'card card--note finish-panel' },
+      h('p', null, h('b', null, `${total}문제 중 ${right}개 맞았어요. `), right === total ? '완벽해요!' : '틀린 문제는 본문을 다시 보면 알 수 있어요.'),
+      h('a', { class: 'btn btn--primary', href: nx ? `#/lesson/${nx.id}` : '#/course' }, nx ? `다음 수업: ${nx.title}` : '과정 보기'));
+  }
   let completed = false;
   if (dayCtx) { store.markStep(dayCtx, key, { score: Math.round((right / total) * 100) }); completed = checkDayComplete(dayCtx); }
   return h('div', { class: 'card card--note finish-panel' },
@@ -52,7 +61,7 @@ export function readingView([id], query = {}) {
   const r = db.items.get(id);
   if (!r) { location.hash = '#/reading'; return h('div'); }
   const dayCtx = query.day ? Number(query.day) : null;
-  const back = dayCtx ? `#/day/${dayCtx}` : '#/reading';
+  const back = query.lesson ? '#/course' : dayCtx ? `#/day/${dayCtx}` : '#/reading';
   const after = h('div');
   const koBlocks = r.ko.map(t => h('p', { class: 'passage__ko', hidden: true }, t));
   const toggle = h('button', { class: 'btn btn--ghost btn--sm', onclick: () => { const show = koBlocks[0].hidden; koBlocks.forEach(b => { b.hidden = !show; }); toggle.textContent = show ? '해석 숨기기' : '해석 보기'; } }, '해석 보기');
@@ -63,7 +72,7 @@ export function readingView([id], query = {}) {
       r.text.map((t, i) => [h('p', { class: 'passage__jp jp', html: ruby(t) }), koBlocks[i]])),
     r.vocab?.length ? h('details', { class: 'fold' }, h('summary', null, `핵심 어휘 ${r.vocab.length}개`),
       h('ul', { class: 'wordlist' }, r.vocab.map(w => h('li', null, h('span', { class: 'jp wordlist__jp', html: `<ruby>${esc(w.jp)}<rt>${esc(w.kana)}</rt></ruby>` }), h('span', { class: 'wordlist__ko' }, w.ko))))) : null,
-    questionBlock(r.questions, { onAllAnswered: right => { clear(after).append(finishPanel(dayCtx, `reading:${r.id}`, right, r.questions.length, back)); after.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } }),
+    questionBlock(r.questions, { onAllAnswered: right => { clear(after).append(finishPanel(dayCtx, `reading:${r.id}`, right, r.questions.length, back, query.lesson)); after.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } }),
     after);
 }
 
@@ -71,7 +80,7 @@ export function listeningView([id], query = {}) {
   const l = db.items.get(id);
   if (!l) { location.hash = '#/reading'; return h('div'); }
   const dayCtx = query.day ? Number(query.day) : null;
-  const back = dayCtx ? `#/day/${dayCtx}` : '#/reading';
+  const back = query.lesson ? '#/course' : dayCtx ? `#/day/${dayCtx}` : '#/reading';
   const after = h('div');
   let playing = false, plays = 0;
   const status = h('span', { class: 'listen__status' }, '아직 듣지 않았습니다');
@@ -101,7 +110,7 @@ export function listeningView([id], query = {}) {
       h('p', { class: 'listen__tip' }, '스크립트를 보지 말고 먼저 2~3번 들어 보세요. 문제를 풀고 나서 스크립트를 보며 따라 읽으면 효과가 큽니다.')),
     questionBlock(l.questions, { jp: false, onAllAnswered: right => {
       script.hidden = false; scriptBtn.textContent = '스크립트 숨기기';
-      clear(after).append(finishPanel(dayCtx, `listening:${l.id}`, right, l.questions.length, back));
+      clear(after).append(finishPanel(dayCtx, `listening:${l.id}`, right, l.questions.length, back, query.lesson));
     } }),
     h('div', { class: 'script__tools' }, scriptBtn), script, after);
   root._cleanup = () => { playing = false; stop(); };
