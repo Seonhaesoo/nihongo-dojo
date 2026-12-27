@@ -1,6 +1,6 @@
 // 문제 만들기와 풀기
 import { h, clear, esc, shuffle, sample, confirmDialog } from '../../js/util.js';
-import { pinyinHtml, hangul, toneOf, bare, withTone, syllables } from './pinyin.js';
+import { pinyinHtml, hangul, tones, toneOf, bare, withTone, syllables } from './pinyin.js';
 import { settings } from './store.js';
 import { speak, auto, canListen } from './tts.js';
 
@@ -36,10 +36,17 @@ export function zhQ(x, pool) {
 export function toneQ(x) {
   const sy = syllables(x.py), k = sy.findIndex(s => toneOf(s));
   if (k < 0) return null;
-  const t = toneOf(sy[k]), listen = canListen();
+  const t = toneOf(sy[k]), listen = canListen(), real = tones(x);
+  if (real[k].said !== t) return heardQ(x, real.map(r => r.said));
   const make = n => { const c = sy.slice(); c[k] = withTone(sy[k], n); if (sy[k] !== sy[k].toLowerCase()) c[k] = c[k][0].toUpperCase() + c[k].slice(1); return pinyinHtml(c.join('-')); };
-  return { label: listen ? '들리는 높낮이를 고르세요' : '이 글자의 높낮이는?', prompt: listen ? EAR : zhHtml(x.zh) + `<span class="quiz__sub">${esc(x.ko)}</span>`, play: listen ? x.zh : null, reveal: zhHtml(x.zh) + `<span class="quiz__sub">${esc(x.ko)}</span>`, speak: x.zh, after: answer(x), fixed: true, two: true,
+  return { label: sy.length > 1 ? '첫 글자의 높낮이를 고르세요' : listen ? '들리는 높낮이를 고르세요' : '이 글자의 높낮이는?', prompt: listen ? EAR : zhHtml(x.zh) + `<span class="quiz__sub">${esc(x.ko)}</span>`, play: listen ? x.zh : null, reveal: zhHtml(x.zh) + `<span class="quiz__sub">${esc(x.ko)}</span>`, speak: x.zh, after: answer(x), fixed: true, two: true,
     choices: [1, 2, 3, 4].map(n => ({ html: `${make(n)}<small>${n}성 ${contour(n)}</small>`, ok: n === t })) };
+}
+/** 적힌 것과 다르게 소리 나는 말(你好): 들리는 모양 고르기 */
+function heardQ(x, said) {
+  const listen = canListen(), html = ts => ts.map(t => `${contour(t)}<small>${MOVE[t]}</small>`).join(' ');
+  return { label: listen ? '어떻게 들리나요?' : '말할 때 어떻게 소리 낼까요?', prompt: listen ? EAR : full(x), play: listen ? x.zh : null, reveal: full(x), speak: x.zh, after: answer(x),
+    choices: mix(html(said), [1, 4].map(t => html([t, ...said.slice(1)]))) };
 }
 /** 소리 듣고 병음 고르기 */
 export function pinyinQ(x, pool) {
@@ -62,6 +69,7 @@ export function orderQ(s) {
   return { order: true, label: '순서대로 눌러 문장을 만드세요', ko: s.ko, tokens: zh.map((z, i) => ({ zh: z, py: py[i] })), speak: s.zh, after: answer(s) };
 }
 export const CONTOUR = { 1: 'M3 5H25', 2: 'M3 17L25 4', 3: 'M3 9Q12 25 25 6', 4: 'M3 4L25 18' };
+export const MOVE = { 0: '가볍게', 1: '높고 길게', 2: '올려요', 3: '낮게', 4: '뚝 떨어져요' };
 export const contour = t => (CONTOUR[t] ? `<svg class="contour t${t}" viewBox="0 0 28 22" aria-hidden="true"><path d="${CONTOUR[t]}"/></svg>` : '');
 
 export function runQuiz(root, questions, { onDone, onExit, onAnswer } = {}) {

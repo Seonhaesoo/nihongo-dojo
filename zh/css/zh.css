@@ -1,5 +1,5 @@
 /* 중국어 도장: 일본어 도장의 모양을 그대로 쓰고 글꼴·성조 색만 더한다 */
-:root { --t1: #b3261e; --t2: #9a5b00; --t3: #2f6b3a; --t4: #2b5597; --font-glyph: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif; }
+:root { --font-ui: "IBM Plex Sans KR", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, "Malgun Gothic", sans-serif; --t1: #b3261e; --t2: #9a5b00; --t3: #2f6b3a; --t4: #2b5597; --font-glyph: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif; }
 html[data-theme="dark"] { --t1: #ff8f7d; --t2: #eab24e; --t3: #93cf98; --t4: #9cc0f5; }
 @media (prefers-color-scheme: dark) { html[data-theme="auto"] { --t1: #ff8f7d; --t2: #eab24e; --t3: #93cf98; --t4: #9cc0f5; } }
 body { word-break: keep-all; overflow-wrap: break-word; }
@@ -32,3 +32,7 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .talk__b { max-width: 88%; text-align: left; padding: 10px 14px; border: 1px solid var(--line); border-radius: 4px 14px 14px 14px; background: var(--card); } .talk--B .talk__b { border-radius: 14px 4px 14px 14px; background: var(--paper-2); }
 .talk__ko { font-size: 14px; color: var(--ink-2); } .talk.is-on .talk__b { border-color: var(--shu); }
 .quiz__prompt .quiz__sub { display: block; } .choice .word { align-items: flex-start; }
+/* 소리 모양 줄 */
+.tline { display: flex; align-items: center; gap: 10px; margin-top: 10px; } .tline__name { flex: none; width: 52px; font-size: 14px; color: var(--ink-3); } .tline__cell { display: flex; flex-direction: column; align-items: center; min-width: 84px; padding: 8px 6px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.tline__cell i { font-style: normal; font-weight: 700; } .tline__cell .contour { width: 48px; height: 38px; } .tline__cell small { font-size: 13px; color: var(--ink-2); } .tline--now .tline__name { color: var(--shu); } .tline__cell.is-new { border: 2px solid var(--shu); } .tline__cell.is-new small { color: var(--shu); font-weight: 700; }
+.choice .contour { vertical-align: middle; } .choice small { margin-right: 10px; }

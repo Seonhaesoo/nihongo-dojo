@@ -4,6 +4,11 @@ const MARK = { '\u0304': 1, '\u0301': 2, '\u030c': 3, '\u0300': 4 };
 export const syllables = p => p.split(/[ -]/);
 export function toneOf(s) { for (const c of s.normalize('NFD')) if (MARK[c]) return MARK[c]; return 0; }
 export const bare = s => s.normalize('NFD').replace(/[\u0304\u0301\u030c\u0300]/g, '').normalize('NFC').toLowerCase();
+/** 글자마다 원래 높낮이와 말할 때 높낮이. 3성이 이어지면 앞을 올리고, 不·一는 병음에 이미 바뀐 소리로 적혀 있다 */
+export function tones(x) {
+  const zh = [...x.zh.replace(/[\s，。？！]/g, '')], now = syllables(x.py).map(toneOf);
+  return now.map((t, i) => ({ base: zh[i] === '不' ? 4 : zh[i] === '一' ? 1 : t, said: t === 3 && now[i + 1] === 3 ? 2 : t }));
+}
 /** 음절에 성조를 붙인다: ('hao', 3) → hǎo */
 export function withTone(s, t) {
   const b = bare(s);

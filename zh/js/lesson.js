@@ -6,8 +6,8 @@ import { PAIRS } from './pairs.js';
 import { PHRASES } from './phrases.js';
 import { stages, lessons, byId, words, sentences, nextLesson, doneCount, cardsOf, knownWords, knownSentences } from './course.js';
 import * as store from './store.js';
-import { meaningQ, zhQ, toneQ, pinyinQ, orderQ, replyQ, runQuiz, full, sayHtml, plainZh, contour } from './quiz.js';
-import { syllables, toneOf } from './pinyin.js';
+import { meaningQ, zhQ, toneQ, pinyinQ, orderQ, replyQ, runQuiz, full, sayHtml, plainZh, contour, MOVE } from './quiz.js';
+import { syllables, toneOf, tones, syllableHangul } from './pinyin.js';
 import { speak, speakEnd, auto, stop, canListen } from './tts.js';
 import { listenScreen, textScreen, aboutQuestions, lineQuestions } from './scene.js';
 import { drawWord } from './stroke.js';
@@ -48,8 +48,16 @@ function wordScreen(w) {
     h('ul', { class: 'tones' }, syllables(w.py).map(s => h('li', { html: `${contour(toneOf(s)) || '<span class="contour contour--dot">·</span>'}<small>${TONE[toneOf(s)]}</small>` }))),
     w.tip ? h('p', { class: 'notice' }, w.tip) : null, strokes(w));
 }
-const pointScreen = p => h('article', { class: 'lesson-point' }, h('div', { class: 'lesson-point__head' }, h('p', { class: 'pattern zh' }, p.pattern), h('p', { class: 'lesson-point__mean' }, p.mean)),
-  h('p', { class: 'point__explain', html: rich(p.text) }), h('div', { class: 'examples' }, p.ex.map(exRow)));
+/** 소리 단계의 보기: 글자마다 소리가 움직이는 모양을 그린다. 원래와 다르게 소리 나면 두 줄로 견준다 */
+function toneRow(s) {
+  const t = tones(s), sy = syllables(s.py), diff = t.some(x => x.base !== x.said);
+  const line = (name, key) => h('div', { class: `tline${key === 'said' && diff ? ' tline--now' : ''}` }, name ? h('b', { class: 'tline__name' }, name) : null,
+    t.map((x, i) => h('span', { class: `tline__cell${key === 'said' && x.base !== x.said ? ' is-new' : ''}`, html: `<i>${syllableHangul(sy[i])}</i>${contour(x[key]) || '<span class="contour contour--dot">·</span>'}<small>${MOVE[x[key]]}</small>` })));
+  return h('div', { class: 'ex' }, h('div', { class: 'ex__row' }, h('div', { html: full(s, 'word--line') }), h('div', { class: 'btnrow' }, btnSpeak(s.zh, true), h('button', { class: 'btn btn--ghost btn--sm', onclick: () => speak(s.zh, .5) }, '천천히'))),
+    h('p', { class: 'ex__ko' }, s.ko), diff ? [line('원래', 'base'), line('말할 때', 'said')] : line('', 'said'));
+}
+const pointScreen = (p, sound) => h('article', { class: 'lesson-point' }, h('div', { class: 'lesson-point__head' }, h('p', { class: 'pattern zh' }, p.pattern), h('p', { class: 'lesson-point__mean' }, p.mean)),
+  h('p', { class: 'point__explain', html: rich(p.text) }), h('div', { class: 'examples' }, p.ex.map(sound ? toneRow : exRow)));
 function talkScreen(l) {
   const t = l.unit.talk;
   let run = 0;
@@ -69,7 +77,7 @@ export function lessonView([id]) {
   const l = byId.get(id);
   if (!l) { location.hash = '#/course'; return h('div'); }
   const root = h('div', { class: 'session' });
-  const screens = l.kind === 'words' ? [() => overview(l), ...l.words.map(w => () => { auto(w.zh); return wordScreen(w); })] : l.kind === 'talk' ? [() => talkScreen(l)] : l.kind === 'scene' ? [() => listenScreen(l), () => textScreen(l)] : l.kind === 'points' ? l.points.map(p => () => { auto(p.ex[0].zh); return pointScreen(p); }) : [];
+  const screens = l.kind === 'words' ? [() => overview(l), ...l.words.map(w => () => { auto(w.zh); return wordScreen(w); })] : l.kind === 'talk' ? [() => talkScreen(l)] : l.kind === 'scene' ? [() => listenScreen(l), () => textScreen(l)] : l.kind === 'points' ? l.points.map(p => () => { auto(p.ex[0].zh); return pointScreen(p, l.stage.no === 1); }) : [];
   let about = null; // 장면 수업에서 줄거리 문제를 푼 결과
   function show(i) {
     root._cleanup?.();
