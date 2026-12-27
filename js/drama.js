@@ -5,7 +5,7 @@ import { db } from './data.js';
 import { stripMarkup } from './util.js';
 
 // 파일 번호가 수업 id 가 되므로, 순서는 바꿔도 번호는 바꾸지 않는다
-const ORDER = [1, 6, 7, 2, 3, 4, 5];
+const ORDER = [1, 6, 7, 2, 3, 4, 5, 8];
 export const drama = [];
 const reading = s => s.replace(/\{([^{}|]*)\|([^{}|]*)\}/g, '$2');
 
