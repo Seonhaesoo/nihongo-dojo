@@ -114,9 +114,11 @@ export function course() {
     s.drama = true;
     for (const x of d.units) {
       const u = unit(s, x.title);
-      add(s, u, { id: `${x.id}-w`, kind: 'items', type: 'vocab', ids: x.words.map(w => w.id), title: x.points.length ? '단어' : '미리 볼 단어', sub: x.words.slice(0, 4).map(w => w.ko.split(/[,(]/)[0].trim()).join(' · ') });
+      const parts = x.scene ? [x.words] : chunk(x.words, 4);
+      parts.forEach((ws, i) => add(s, u, { id: `${x.id}-w${i || ''}`, kind: 'items', type: 'vocab', ids: ws.map(w => w.id), title: !x.scene ? `단어 ${NUM[i]}` : x.points.length ? '단어' : '미리 볼 단어', sub: ws.slice(0, 4).map(w => w.ko.split(/[,(]/)[0].trim()).join(' · ') }));
       if (x.points.length) add(s, u, { id: `${x.id}-p`, kind: 'points', g: x.id, points: x.points.map((_, i) => i), title: '드라마 말투', sub: x.points.map(p => p.meaning).join(' · ') });
-      add(s, u, { id: x.scene.id, kind: 'scene', scene: x.scene, title: x.points.length ? '장면 듣기' : '글자 없이 듣기', sub: x.scene.title });
+      if (!x.scene) add(s, u, { id: `${x.id}-end`, kind: 'end', title: '예문 듣기', sub: '배운 단어가 든 문장을 듣고 뜻 고르기' });
+      else add(s, u, { id: x.scene.id, kind: 'scene', scene: x.scene, title: x.points.length ? '장면 듣기' : '글자 없이 듣기', sub: x.scene.title });
     }
   }
   // 단계마다 끝에 확인 문제를 하나씩

@@ -16,12 +16,12 @@ for f in sorted(glob.glob('data/drama/*.txt')):
         t, x = line.split(' ', 1); c = [y.strip() for y in x.split(' / ')]; n[t] = n.get(t, 0) + 1
         def no(m):
             global bad; bad += 1; print(f'{f}:{i} {m}: {line}')
-        if t in NEED and len(c) != NEED[t]: no(f'칸 {len(c)}개')
+        if t in NEED and len(c) != NEED[t] and not (t == 'w' and len(c) == 5): no(f'칸 {len(c)}개')
         if t == 'w':
             jp = re.sub(r'\{([^|]*)\|[^}]*\}', r'\1', c[0])
             if jp in have or jp in seen: no('이미 나온 낱말')
             seen.add(jp)
-        jps = c[:1] if t in 'weAB' else []
+        jps = c[:1] if t in 'eAB' else c[0:1] + c[3:4] if t == 'w' else []
         for y in jps:
             if re.search(K, re.sub(r'\{[^}]*\}', '', y)): no('읽기 없는 한자')
             if re.search('[가-힣]', y): no('일본어 칸에 한글')

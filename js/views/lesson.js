@@ -73,7 +73,9 @@ function mixQuestions(l) {
   const pick = sample(fresh.length >= 8 ? fresh : words, 8);
   return [...sample(kana, Math.max(6, 14 - pick.length)).map(k => kanaQuestion(k, 'k2r', kana)), ...pick.map(w => readWordQuestion(w, words.length >= 12 ? words : all))];
 }
+const unitWords = l => l.unit.lessons.filter(x => x.kind === 'items').flatMap(x => x.ids).map(id => db.items.get(id));
 function endQuestions(l) {
+  if (l.stage.drama) { const ex = unitWords(l).map(v => v.ex); return shuffle([...ex.map(e => lineQuestion(e, ex, 1)), ...sample(unitWords(l), 4).map(v => vocabQuestion(v, 'k2j', unitWords(l)))].filter(Boolean)); }
   const u = l.unit.lessons.filter(x => x.kind === 'items').flatMap(x => x.ids).map(id => db.items.get(id));
   const g = l.unit.lessons.find(x => x.kind === 'gquiz');
   const qs = sample(u, 10).map(x => questionFor(x, { vocab: ['j2k', 'k2j', 'listen'] }));
@@ -198,6 +200,7 @@ const MOVIE = PHRASES.flatMap(g => g.list);
 export const phrasesView = () => phrasePage(PHRASES, e => exampleBlock(e));
 export function earView() {
   const heard = course().lessons.filter(l => l.kind === 'scene' && isDone(l)).flatMap(l => l.scene.lines).filter(x => x.jp.length > 8);
+  heard.push(...course().lessons.filter(l => l.stage.drama && l.kind === 'end' && isDone(l)).flatMap(unitWords).map(v => v.ex));
   const pool = course().lessons.filter(l => l.kind === 'points' && isDone(l)).map(l => [db.items.get(l.g), l]).filter(([g]) => !isSoundLesson(g))
     .flatMap(([g, l]) => l.points.flatMap(i => g.points[i].examples)).filter(e => !e.jp.includes('→')).concat(heard);
   return earTraining({ count: pool.length, listen: canListen(), start: (root, rate, done, set) => runQuiz(root, sample(set === 'movie' ? MOVIE : pool, 10).map(e => {
