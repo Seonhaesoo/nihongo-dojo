@@ -59,7 +59,7 @@ export default function settingsView() {
   return h('div', { class: 'page' },
     pageHead({ kicker: 'SETTINGS', title: '설정', tate: '設定' }),
     h('section', { class: 'card' }, h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, '공부')),
-      field('하루에 할 수업', '수업 하나는 5~10분이에요.', seg('dailyGoal', [[1, '1개'], [2, '2개'], [3, '3개'], [5, '5개']])),
+      field('하루에 할 수업', '수업 하나는 5~10분이에요.', seg('dailyGoal', [[1, '1개'], [2, '2개'], [3, '3개'], [5, '5개'], [6, '6개'], [8, '8개']])),
       field('한글 발음', '일본어 밑에 읽는 소리를 한글로 적어요. 글자가 익으면 꺼 보세요.', toggle('hangul'))),
     h('section', { class: 'card' }, h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, '화면')),
       field('테마', '종이(라이트) / 밤 도장(다크)', seg('theme', [['auto', '자동'], ['light', '라이트'], ['dark', '다크']])),

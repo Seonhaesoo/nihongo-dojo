@@ -1,6 +1,8 @@
 // 수업 한 개(보기 → 문제 → 다음 수업)와 복습
 import { h, clear, rich, shuffle, sample, confirmDialog } from '../../js/util.js';
-import { stages, byId, words, sentences, nextLesson, doneCount, cardsOf, knownWords, knownSentences } from './course.js';
+import { moviePlan, earTraining, phrasePage } from '../../js/movie.js';
+import { PHRASES } from './phrases.js';
+import { stages, lessons, byId, words, sentences, nextLesson, doneCount, cardsOf, knownWords, knownSentences } from './course.js';
 import * as store from './store.js';
 import { meaningQ, zhQ, toneQ, pinyinQ, orderQ, replyQ, runQuiz, full, sayHtml, plainZh, contour } from './quiz.js';
 import { syllables, toneOf } from './pinyin.js';
@@ -88,6 +90,17 @@ export function lessonView([id]) {
   }
   if (screens.length) show(0); else practice();
   return root;
+}
+
+export function movieView() {
+  const nx = nextLesson();
+  return moviePlan({ sub: '중국어', pick: '일상 드라마나 어린이 만화', left: lessons.length - doneCount(lessons), goal: () => store.settings().goal, setGoal: v => store.set('goal', v), next: nx && `#/lesson/${nx.id}` });
+}
+const MOVIE = PHRASES.flatMap(g => g.list);
+export const phrasesView = () => phrasePage(PHRASES, exRow);
+export function earView() {
+  const pool = lessons.filter(l => l.stage.no > 1 && store.isDone(l.id)).flatMap(l => (l.kind === 'points' ? l.points.flatMap(p => p.ex) : l.kind === 'talk' ? l.unit.talk : []));
+  return earTraining({ count: pool.length, listen: canListen(), start: (root, rate, done, set) => runQuiz(root, sample(set === 'movie' ? MOVIE : pool, 10).map(x => { const q = meaningQ(x, set === 'movie' ? MOVIE : pool, 'listen'); return q && { ...q, rate }; }), { onExit: home, onDone: done }) });
 }
 
 export const REVIEW = 20;

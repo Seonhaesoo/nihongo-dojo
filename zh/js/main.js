@@ -2,7 +2,7 @@
 import { h, clear, modal, confirmDialog, toast, dayNum, weekdayKo, pct } from '../../js/util.js';
 import * as store from './store.js';
 import { loadCourse, stages, lessons, words, nextLesson, doneCount, minutes } from './course.js';
-import { lessonView, reviewView, exRow, REVIEW } from './lesson.js';
+import { lessonView, reviewView, movieView, earView, phrasesView, exRow, REVIEW } from './lesson.js';
 import { speak, stop, hasVoice } from './tts.js';
 import { byId } from './course.js';
 
@@ -33,6 +33,7 @@ function homeView() {
     h('section', { class: 'card' }, h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, '어디쯤 왔나요'), h('a', { class: 'card__aside', href: '#/course' }, '전체 순서 →')),
       h('div', { class: 'track', role: 'img', 'aria-label': `${stages.length}단계 중 ${cur?.no || stages.length}단계` }, stages.map(s => h('span', { class: `track__seg${s === cur ? ' is-now' : ''}` }, h('i', { style: { width: `${doneCount(s.lessons) / s.lessons.length * 100}%` } })))),
       cur ? h('p', { class: 'card__foot' }, h('b', null, `${cur.no}단계 ${cur.title}`), ` · ${doneCount(cur.lessons)} / ${cur.lessons.length}`) : null),
+    h('section', { class: 'card' }, h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, '자막 없이 보기까지')), h('div', { class: 'btnrow' }, h('a', { class: 'btn btn--ghost', href: '#/movie' }, '6개월 계획'), h('a', { class: 'btn btn--ghost', href: '#/ear' }, '🔊 귀 훈련'))),
     h('section', { class: 'card' }, h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, '이번 주 출석'), h('span', { class: 'card__aside' }, `${store.streak()}일 이어서`)),
       h('div', { class: 'week' }, Array.from({ length: 7 }, (_, i) => { const n = today - dow + i, on = store.active(n); return h('div', { class: `week__cell${n === today ? ' is-today' : ''}${n > today ? ' is-future' : ''}` }, h('span', { class: 'week__dow' }, weekdayKo(n)), stampEl(on ? '好' : '', 'sm', !on)); }))));
 }
@@ -61,13 +62,13 @@ function settingsView() {
   const s = store.settings();
   const pick = (label, key, opts) => { const wrap = h('div', { class: 'seg' }); const draw = () => clear(wrap).append(...opts.map(([v, t]) => h('button', { class: `seg__btn${store.settings()[key] === v ? ' is-active' : ''}`, 'aria-pressed': String(store.settings()[key] === v), onclick: () => { store.set(key, v); theme(); draw(); } }, t))); draw(); return h('section', { class: 'card' }, h('h2', { class: 'h2 zset' }, label), wrap); };
   const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async e => { const f = e.target.files[0]; if (!f) return; if (!(await confirmDialog('지금 기록을 이 파일의 기록으로 바꿀까요?', { okText: '바꾸기' }))) return; try { store.importData(await f.text()); theme(); route(); toast('기록을 옮겼어요'); } catch (err) { toast(err.message); } } });
-  return h('div', { class: 'page' }, head('', '설정'), pick('하루에 할 수업', 'goal', [[1, '1개'], [2, '2개'], [3, '3개'], [5, '5개']]), pick('한글 발음', 'hangul', [[true, '보이기'], [false, '숨기기']]), pick('소리 자동으로 듣기', 'autoSpeak', [[true, '켜기'], [false, '끄기']]), pick('말하는 빠르기', 'rate', [[.65, '느리게'], [.85, '보통'], [1, '빠르게']]), pick('화면 색', 'theme', [['auto', '기기대로'], ['light', '밝게'], ['dark', '어둡게']]),
+  return h('div', { class: 'page' }, head('', '설정'), pick('하루에 할 수업', 'goal', [[1, '1개'], [2, '2개'], [3, '3개'], [5, '5개'], [6, '6개'], [8, '8개']]), pick('한글 발음', 'hangul', [[true, '보이기'], [false, '숨기기']]), pick('소리 자동으로 듣기', 'autoSpeak', [[true, '켜기'], [false, '끄기']]), pick('말하는 빠르기', 'rate', [[.65, '느리게'], [.85, '보통'], [1, '빠르게']]), pick('화면 색', 'theme', [['auto', '기기대로'], ['light', '밝게'], ['dark', '어둡게']]),
     h('section', { class: 'card' }, h('h2', { class: 'h2 zset' }, '소리가 안 나와요'), h('p', { class: 'card__text' }, hasVoice() ? '이 기기에는 중국어 음성이 있어요. 소리 크기를 확인해 주세요.' : '이 기기에 중국어 음성이 없을 수 있어요. 컴퓨터는 엣지로 열면 바로 들리고, 휴대폰은 설정의 “글자 읽어 주기(TTS)”에서 중국어를 받으면 돼요.'), h('button', { class: 'btn btn--ghost', onclick: () => speak('你好，很高兴认识你') }, '🔊 들어 보기')),
     h('p', { class: 'more-link' }, '한자 쓰는 순서 자료: Make Me a Hanzi / hanzi-writer-data (Arphic Public License)'),
     h('section', { class: 'card' }, h('h2', { class: 'h2 zset' }, '다른 기기로 옮기기'), h('p', { class: 'card__text' }, '기록은 이 기기에만 저장돼요. 파일로 내려받아 다른 기기에서 불러오세요.'), h('div', { class: 'btnrow' }, h('button', { class: 'btn btn--ghost', onclick: () => { const u = URL.createObjectURL(new Blob([store.exportData()], { type: 'application/json' })); h('a', { href: u, download: '중국어도장-기록.json' }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); } }, '내려받기'), h('button', { class: 'btn btn--ghost', onclick: () => file.click() }, '불러오기'), file)));
 }
 
-const ROUTES = [[/^\/$/, homeView, 'home'], [/^\/course$/, courseView, 'course'], [/^\/lesson\/([\w-]+)$/, lessonView, 'focus'], [/^\/review$/, reviewView, 'focus'], [/^\/words$/, wordsView, 'words'], [/^\/settings$/, settingsView, 'settings']];
+const ROUTES = [[/^\/$/, homeView, 'home'], [/^\/course$/, courseView, 'course'], [/^\/lesson\/([\w-]+)$/, lessonView, 'focus'], [/^\/review$/, reviewView, 'focus'], [/^\/words$/, wordsView, 'words'], [/^\/movie$/, movieView, 'home'], [/^\/phrases$/, phrasesView, 'home'], [/^\/ear$/, earView, 'focus'], [/^\/settings$/, settingsView, 'settings']];
 const NAV = [['home', '#/', '今天', '오늘'], ['course', '#/course', '课程', '과정'], ['review', '#/review', '复习', '복습'], ['words', '#/words', '生词', '단어장'], ['settings', '#/settings', '设置', '설정']];
 const view = document.getElementById('view'), rail = document.getElementById('rail');
 let current;

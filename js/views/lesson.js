@@ -9,6 +9,8 @@ import { autoSpeak, canListen } from '../tts.js';
 import { runQuiz, kanaQuestion, vocabQuestion, kanjiQuestion, grammarQuestion, questionFor, conjQuestion, sentenceQuestion, readWordQuestion } from '../quiz.js';
 import { wordHangul } from '../hangul.js';
 import { EASY } from '../easy.js';
+import { moviePlan, earTraining, phrasePage } from '../movie.js';
+import { PHRASES } from '../phrases.js';
 import { GRADE } from '../srs.js';
 import { conjugate, VERB_FORMS, ADJ_FORMS } from '../conjugate.js';
 
@@ -179,6 +181,22 @@ export function lessonView([id]) {
   }
   if (screens.length) show(0); else practice();
   return root;
+}
+
+// ───────── 영화 목표: 계획과 귀 훈련 ─────────
+export function movieView() {
+  const nx = nextLesson(), ls = course().lessons;
+  return moviePlan({ sub: '일본어', pick: '일상 애니메이션', left: ls.length - doneCount(ls), goal: () => store.settings().dailyGoal, setGoal: v => store.setSetting('dailyGoal', v), next: nx && `#/lesson/${nx.id}` });
+}
+const MOVIE = PHRASES.flatMap(g => g.list);
+export const phrasesView = () => phrasePage(PHRASES, e => exampleBlock(e));
+export function earView() {
+  const pool = course().lessons.filter(l => l.kind === 'points' && isDone(l)).map(l => [db.items.get(l.g), l]).filter(([g]) => !isSoundLesson(g))
+    .flatMap(([g, l]) => l.points.flatMap(i => g.points[i].examples)).filter(e => !e.jp.includes('→'));
+  return earTraining({ count: pool.length, listen: canListen(), start: (root, rate, done, set) => runQuiz(root, sample(set === 'movie' ? MOVIE : pool, 10).map(e => {
+    const q = sentenceQuestion(e, set === 'movie' ? MOVIE : pool);
+    return q && { ...q, label: '듣고 뜻을 고르세요', revealHtml: q.promptHtml, promptHtml: '<span class="quiz__ear">🔊</span>', speakOnShow: e.jp, replay: e.jp, rate };
+  }), { requeue: true, onExit: () => { location.hash = '#/'; }, onDone: done }) });
 }
 
 // ───────── 짧은 복습: 고르는 문제로 최대 20개 ─────────

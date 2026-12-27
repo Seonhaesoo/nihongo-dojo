@@ -65,6 +65,8 @@ export default function home() {
     })),
     cur ? h('p', { class: 'card__foot' }, h('b', null, `${cur.no}단계 ${cur.title}`), ` · ${doneCount(cur.lessons)} / ${cur.lessons.length}`) : null);
 
+  const movie = h('section', { class: 'card' }, h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, '자막 없이 보기까지')), h('div', { class: 'btnrow' }, h('a', { class: 'btn btn--ghost', href: '#/movie' }, '6개월 계획'), h('a', { class: 'btn btn--ghost', href: '#/ear' }, '🔊 귀 훈련')));
+
   const dow = (new Date(Date.now() - 4 * 3600000).getDay() + 6) % 7;
   const week = h('section', { class: 'card' },
     h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, '이번 주 출석'), h('a', { class: 'card__aside', href: '#/stats' }, `${store.streak()}일 이어서 →`)),
@@ -75,5 +77,5 @@ export default function home() {
     })));
 
   if (store.getState().startDay === null && !store.settings().welcomed) setTimeout(() => { if ((location.hash || '#/') === '#/') welcome(); }, 300);
-  return h('div', { class: 'page page--home' }, h('p', { class: 'brand', style: { display: 'flex', justifyContent: 'space-between' } }, '일본어 도장', h('a', { href: 'zh/', style: { font: '600 13px/1.6 var(--font-ui)', color: 'var(--ink-3)' } }, '중국어로 →')), hero, list, where, week);
+  return h('div', { class: 'page page--home' }, h('p', { class: 'brand', style: { display: 'flex', justifyContent: 'space-between' } }, '일본어 도장', h('a', { href: 'zh/', style: { font: '600 13px/1.6 var(--font-ui)', color: 'var(--ink-3)' } }, '중국어로 →')), hero, list, where, movie, week);
 }

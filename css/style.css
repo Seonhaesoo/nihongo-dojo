@@ -233,7 +233,8 @@ a.tile:hover { border-color: var(--ink); transform: translateY(-2px); }
 .tile--alert { border-color: var(--shu); background: var(--shu-soft); }
 .tile--alert .tile__num { color: var(--shu); }
 
-.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.week .stamp { width: min(40px, 100%); height: auto; aspect-ratio: 1; }
 .week__cell { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0; border-radius: var(--radius); }
 .week__cell.is-today { background: var(--paper-2); outline: 1px solid var(--line); }
 .week__cell.is-future { opacity: .45; }
@@ -587,3 +588,7 @@ li:last-child > .path__row { border-bottom: 0; }
 .goal { display: flex; align-items: center; gap: 7px; font-size: 14.5px; font-weight: 600; } .goal__dot { width: 14px; height: 14px; border: 2px solid var(--ink-3); border-radius: 50%; } .goal__dot.is-on { background: var(--shu); border-color: var(--shu); } .goal span:last-child { margin-left: 5px; }
 .result__actions--stack { flex-direction: column; width: min(100%, 360px); }
 .callout--hint { border-color: var(--kin); background: var(--kin-soft); color: var(--ink); font-size: 16px; } .callout--hint > b:first-child { display: block; color: var(--ink-2); }
+
+/* ───────── 자막 없이 보기까지 ───────── */
+.mv { display: grid; gap: 14px; } .mv__step { display: grid; grid-template-columns: 62px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); } .mv__when { color: var(--shu); font: 700 15px/1.6 var(--font-serif); }
+.mv__step ul { margin-top: 6px; display: grid; gap: 4px; font-size: 15px; color: var(--ink-2); word-break: keep-all; }

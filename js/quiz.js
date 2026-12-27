@@ -235,11 +235,11 @@ export function runQuiz(root, questions, opts = {}) {
     if (q.replay) {
       const prompt = body.querySelector('.quiz__prompt');
       const tools = h('div', { class: 'btnrow' },
-        h('button', { class: 'btn btn--ghost btn--sm', onclick: () => speak(q.replay) }, '다시 듣기'),
+        h('button', { class: 'btn btn--ghost btn--sm', onclick: () => speak(q.replay, { rate: q.rate }) }, '다시 듣기'),
         q.revealHtml ? h('button', { class: 'btn btn--ghost btn--sm', onclick: () => { prompt.querySelector('.quiz__ear')?.replaceWith(h('span', { html: q.revealHtml, style: { display: 'contents' } })); } }, '소리가 안 나오면 · 글자로 보기') : null);
       prompt?.append(tools);
     }
-    if (q.speakOnShow) speak(q.speakOnShow);
+    if (q.speakOnShow) speak(q.speakOnShow, { rate: q.rate });
   }
 
   function renderChoice(entry) {
