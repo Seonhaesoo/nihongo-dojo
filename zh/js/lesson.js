@@ -102,17 +102,30 @@ export function lessonView([id]) {
 
 export function movieView() {
   const nx = nextLesson(), ls = lessons.filter(l => !l.stage.drama), dr = lessons.filter(l => l.stage.drama);
-  return moviePlan({ drama: dr.length ? { total: dr.length, left: dr.length - doneCount(dr) } : null, sub: '중국어', pick: '일상 드라마나 어린이 만화', left: ls.length - doneCount(ls), goal: () => store.settings().goal, setGoal: v => store.set('goal', v), next: nx && `#/lesson/${nx.id}` });
+  return moviePlan({ ear: store.earLog(), drama: dr.length ? { total: dr.length, left: dr.length - doneCount(dr) } : null, sub: '중국어', pick: '일상 드라마나 어린이 만화', left: ls.length - doneCount(ls), goal: () => store.settings().goal, setGoal: v => store.set('goal', v), next: nx && `#/lesson/${nx.id}` });
 }
 const MOVIE = PHRASES.flatMap(g => g.list);
 export const phrasesView = () => phrasePage(PHRASES, exRow);
+const SMALL = new Set([...'的了吗呢吧啊是不很也都就还在有我你他她这那个一二两几没太']);
 export function earView() {
   const pool = lessons.filter(l => l.stage.no > 1 && store.isDone(l.id)).flatMap(l => (l.kind === 'points' ? l.points.flatMap(p => p.ex) : l.kind === 'talk' || l.kind === 'scene' ? l.unit.talk.filter(x => x.zh.length > 4) : []));
   const pairQ = ({ tip, a, b }) => {
     const w = [a, b].map(([zh, py, ko]) => ({ zh, py, ko })), me = sample(w, 1)[0], html = x => `${full(x)} <span class="cmp__ko">${x.ko}</span>`;
     return { label: '어느 쪽으로 들리나요?', prompt: '<span class="quiz__ear">🔊</span>', play: me.zh, rate: .9, reveal: full(me), speak: me.zh, fixed: true, after: compare(tip, w.map(x => [x.zh, html(x)])), choices: w.map(x => ({ html: html(x), ok: x === me })) };
   };
-  return earTraining({ speak, count: pool.length, listen: canListen(), start: (root, rate, done, set) => runQuiz(root, set === 'pair' ? sample(pairsOf(PAIRS), 10).map(pairQ) : sample(set === 'movie' ? MOVIE : pool, 10).map(x => { const q = meaningQ(x, set === 'movie' ? MOVIE : pool, 'listen'); return q && { ...q, rate }; }), { onExit: home, onDone: done }) });
+  // 한 낱말을 비우고 들려준다
+  const parts = x => { const z = x.zh.split(' ').flatMap(t => t.split(/(?<=[，。？！])/)).map(t => t.replace(/[，。？！]/g, '')).filter(Boolean), p = x.py.split(' '); return z.length === p.length ? z.map((zh, i) => ({ zh, py: p[i], i })) : []; };
+  const all = [...new Map(pool.flatMap(parts).filter(w => !SMALL.has(w.zh)).map(w => [w.zh, w])).values()];
+  const gapQ = x => {
+    const has = parts(x), me = sample(has.filter(w => !SMALL.has(w.zh)), 1)[0];
+    if (!me || has.length < 2) return null;
+    const others = shuffle(all).filter(w => !has.some(y => y.zh === w.zh || y.py === w.py)).sort((a, b) => Math.abs(a.zh.length - me.zh.length) - Math.abs(b.zh.length - me.zh.length)).slice(0, 2);
+    if (others.length < 2) return null;
+    let n = -1;
+    const line = x.zh.split(/([ ，。？！])/).map(t => (!t || /[ ，。？！]/.test(t) ? t.trim() : ++n === me.i ? '＿＿' : t)).join('');
+    return { label: '빈칸에 들리는 말을 고르세요', prompt: `<span class="zh gap">${line}</span>`, play: x.zh, rate: .9, noText: true, speak: x.zh, after: `<div class="ex">${full(x, 'word--line')}${sayHtml(x.py)}<p class="ex__ko">${x.ko}</p></div>`, choices: shuffle([me, ...others].map(w => ({ html: full(w), ok: w === me }))) };
+  };
+  return earTraining({ log: store.earLog, add: store.addEar, speak, count: pool.length, listen: canListen(), start: (root, rate, done, set) => runQuiz(root, set === 'pair' ? sample(pairsOf(PAIRS), 10).map(pairQ) : set === 'gap' ? shuffle(pool).map(gapQ).filter(Boolean).slice(0, 10) : sample(set === 'movie' ? MOVIE : pool, 10).map(x => { const q = meaningQ(x, set === 'movie' ? MOVIE : pool, 'listen'); return q && { ...q, rate }; }), { onExit: home, onDone: done }) });
 }
 
 export const REVIEW = 20;

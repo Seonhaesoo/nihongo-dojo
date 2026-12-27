@@ -52,6 +52,9 @@ export default function home() {
   else if (reviewed) rows.push(row('done', '복습', `${reviewed}번 풀었어요`));
   did.forEach(l => rows.push(row('done', l.title, l.sub, `#/lesson/${l.id}`)));
   rest.forEach((l, i) => rows.push(row(!needReview && i === 0 ? 'now' : '', l.title, l.sub, `#/lesson/${l.id}`)));
+  // 수업을 하나라도 해 본 뒤부터 귀 훈련을 하루 한 번 권한다
+  const ear = store.earLog().filter(x => x.d === today).length;
+  if (ear || lessons.some(isDone)) rows.push(row(ear ? 'done' : '', '귀 훈련 10문제', ear ? `오늘 ${ear}번 했어요` : '소리만 듣고 맞혀요', '#/ear'));
   const list = h('section', { class: 'card' },
     h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, allDone && did.length ? '오늘 할 일을 다 했어요' : '오늘 할 것'), h('a', { class: 'card__aside', href: '#/settings' }, `하루 ${goal}개`)),
     h('ol', { class: 'path__list' }, rows));

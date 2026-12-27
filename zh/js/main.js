@@ -25,12 +25,13 @@ function homeView() {
   const main = need ? { href: '#/review', k: '먼저 할 것', t: `배운 것 ${Math.min(due, REVIEW)}개 복습`, s: '고르는 문제예요. 5분이면 끝나요.', c: '복습 시작' }
     : nx ? { href: `#/lesson/${nx.id}`, k: `${nx.stage.no}단계 · ${nx.unit.title}`, t: nx.title, s: nx.sub, c: all ? '하나 더 하기' : did.length ? '다음 수업 시작' : '오늘 수업 시작', a: `약 ${minutes(nx)}분` }
       : { href: '#/words', k: '모두 마쳤어요', t: `수업 ${lessons.length}개를 다 했어요`, s: '복습은 계속 나와요.', c: '단어장 보기' };
+  const ear = store.earLog().filter(x => x.d === today).length; // 하루 한 번 권하는 귀 훈련
   const cur = nx?.stage, dow = (new Date(Date.now() - 4 * 3600000).getDay() + 6) % 7;
   if (store.isNew() && !store.settings().welcomed) setTimeout(() => { if ((location.hash || '#/') === '#/') welcome(); }, 300);
   return h('div', { class: 'page page--home' }, h('p', { class: 'brand brand--row' }, '중국어 도장', h('a', { href: '../' }, '일본어로 →')),
     h('section', { class: 'now card card--ink' }, h('p', { class: 'kicker kicker--light' }, main.k), h('h1', { class: 'now__title zh' }, main.t), h('p', { class: 'now__sub zh' }, main.s), h('a', { class: 'btn btn--primary btn--lg btn--block', href: main.href }, main.c), main.a ? h('p', { class: 'now__aside' }, main.a) : null),
     h('section', { class: 'card' }, h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, all && did.length ? '오늘 할 일을 다 했어요' : '오늘 할 것'), h('a', { class: 'card__aside', href: '#/settings' }, `하루 ${goal}개`)),
-      h('ol', { class: 'path__list' }, did.map(l => row(l, 'done')), rest.map((l, i) => row(l, !need && !i ? 'now' : '')))),
+      h('ol', { class: 'path__list' }, did.map(l => row(l, 'done')), rest.map((l, i) => row(l, !need && !i ? 'now' : '')), ear || !store.isNew() ? h('li', null, h('a', { class: `path__row${ear ? ' is-done' : ''}`, href: '#/ear' }, h('span', { class: 'path__mark' }, ear ? '✓' : ''), h('span', { class: 'path__text' }, h('b', null, '귀 훈련 10문제'), h('small', null, ear ? `오늘 ${ear}번 했어요` : '소리만 듣고 맞혀요')))) : null)),
     h('section', { class: 'card' }, h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, '어디쯤 왔나요'), h('a', { class: 'card__aside', href: '#/course' }, '전체 순서 →')),
       h('div', { class: 'track', role: 'img', 'aria-label': `${stages.length}단계 중 ${cur?.no || stages.length}단계` }, stages.map(s => h('span', { class: `track__seg${s === cur ? ' is-now' : ''}` }, h('i', { style: { width: `${doneCount(s.lessons) / s.lessons.length * 100}%` } })))),
       cur ? h('p', { class: 'card__foot' }, h('b', null, `${cur.no}단계 ${cur.title}`), ` · ${doneCount(cur.lessons)} / ${cur.lessons.length}`) : null),

@@ -602,3 +602,7 @@ li:last-child > .path__row { border-bottom: 0; }
 .scene__list { display: flex; flex-wrap: wrap; gap: 8px; } .scene__list .seg__btn { border: 1px solid var(--line); } .scene__opt { display: inline-flex; gap: 6px; align-items: center; margin-top: 8px; font-size: 15px; }
 /* 두 소리 견줘 듣기 */
 .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; } .cmp__btn { padding: 12px 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; } .cmp__btn b { font-size: 18px; } .cmp__tip { margin: 0; }
+/* 귀 훈련 기록 */
+.earlog { width: 100%; max-width: 360px; margin: 14px auto; } .earlog__head { font-size: 15px; color: var(--ink-2); } .earlog__head b { color: var(--shu); font-size: 18px; }
+.earlog__bars { display: flex; align-items: flex-end; gap: 5px; height: 64px; margin-top: 8px; border-bottom: 1px solid var(--line); } .earlog__bar { flex: 0 1 20px; height: 100%; display: flex; align-items: flex-end; } .earlog__bar i { display: block; width: 100%; background: var(--shu); } .gap { font-size: 26px; line-height: 1.6; }
+.result .h1, .result__detail, .page-head .h1, .lead, .notice { word-break: keep-all; overflow-wrap: anywhere; }

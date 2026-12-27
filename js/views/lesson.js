@@ -195,7 +195,7 @@ export function lessonView([id]) {
 // ───────── 영화 목표: 계획과 귀 훈련 ─────────
 export function movieView() {
   const nx = nextLesson(), ls = course().basics, dr = course().lessons.filter(l => l.stage.drama);
-  return moviePlan({ drama: dr.length ? { total: dr.length, left: dr.length - doneCount(dr) } : null, sub: '일본어', pick: '일상 애니메이션', left: ls.length - doneCount(ls), goal: () => store.settings().dailyGoal, setGoal: v => store.setSetting('dailyGoal', v), next: nx && `#/lesson/${nx.id}` });
+  return moviePlan({ ear: store.earLog(), drama: dr.length ? { total: dr.length, left: dr.length - doneCount(dr) } : null, sub: '일본어', pick: '일상 애니메이션', left: ls.length - doneCount(ls), goal: () => store.settings().dailyGoal, setGoal: v => store.setSetting('dailyGoal', v), next: nx && `#/lesson/${nx.id}` });
 }
 const MOVIE = PHRASES.flatMap(g => g.list);
 export const phrasesView = () => phrasePage(PHRASES, e => exampleBlock(e));
@@ -208,7 +208,18 @@ export function earView() {
     const [me, other] = Math.random() < .5 ? [a, b] : [b, a], html = ([k, ko]) => `<b class="jp">${k}</b> ${esc(ko)}`;
     return { kind: 'choice', label: '어느 쪽으로 들리나요?', promptHtml: '<span class="quiz__ear">🔊</span>', revealHtml: `<span class="quiz__big jp">${me[0]}</span>`, speakOnShow: me[0], replay: me[0], rate: .9, speak: me[0], afterHtml: compare(tip, [a, b].map(x => [x[0], html(x)])), choices: [a, b].map(x => ({ html: `${html(x)} <small class="say">${kanaHangul(x[0])}</small>`, correct: x === me })) };
   };
-  return earTraining({ speak, count: pool.length, listen: canListen(), start: (root, rate, done, set) => runQuiz(root, set === 'pair' ? sample(pairsOf(PAIRS), 10).map(pairQ) : sample(set === 'movie' ? MOVIE : pool, 10).map(e => {
+  // 한 낱말을 비우고 들려준다
+  const parts = e => [...e.jp.matchAll(/\{([^{}|]+)\|([^{}|]+)\}/g)].map(m => ({ raw: m[0], kana: m[2] }));
+  const all = [...new Map(pool.flatMap(parts).map(p => [p.kana, p])).values()];
+  const gapQ = e => {
+    const has = parts(e), me = sample(has.filter(p => p.kana.length > 1), 1)[0] || has[0];
+    if (!me) return null;
+    const others = shuffle(all).filter(p => !has.some(x => x.kana === p.kana)).sort((a, b) => Math.abs(a.kana.length - me.kana.length) - Math.abs(b.kana.length - me.kana.length)).slice(0, 2);
+    if (others.length < 2) return null;
+    const q = sentenceQuestion(e, pool), cell = p => `<span class="jp">${ruby(p.raw)}</span> <small class="say">${kanaHangul(p.kana)}</small>`;
+    return q && { ...q, label: '빈칸에 들리는 말을 고르세요', promptHtml: `<span class="quiz__sentence jp">${ruby(e.jp.replace(me.raw, '＿＿＿'))}</span>`, speakOnShow: e.jp, replay: e.jp, rate: .9, choices: shuffle([me, ...others].map(p => ({ html: cell(p), correct: p === me }))) };
+  };
+  return earTraining({ log: store.earLog, add: store.addEar, speak, count: pool.length, listen: canListen(), start: (root, rate, done, set) => runQuiz(root, set === 'pair' ? sample(pairsOf(PAIRS), 10).map(pairQ) : set === 'gap' ? shuffle(pool).map(gapQ).filter(Boolean).slice(0, 10) : sample(set === 'movie' ? MOVIE : pool, 10).map(e => {
     const q = sentenceQuestion(e, set === 'movie' ? MOVIE : pool);
     return q && { ...q, label: '듣고 뜻을 고르세요', revealHtml: q.promptHtml, promptHtml: '<span class="quiz__ear">🔊</span>', speakOnShow: e.jp, replay: e.jp, rate };
   }), { requeue: true, onExit: () => { location.hash = '#/'; }, onDone: done }) });

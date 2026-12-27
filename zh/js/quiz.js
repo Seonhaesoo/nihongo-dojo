@@ -98,7 +98,7 @@ export function runQuiz(root, questions, { onDone, onExit, onAnswer } = {}) {
     body.append(h('p', { class: 'quiz__label' }, q.label), prompt);
     if (q.play) {
       prompt.append(h('div', { class: 'btnrow' }, h('button', { class: 'btn btn--ghost btn--sm', onclick: () => speak(q.play, q.rate) }, '다시 듣기'), h('button', { class: 'btn btn--ghost btn--sm', onclick: () => speak(q.play, .55) }, '천천히'),
-        h('button', { class: 'btn btn--ghost btn--sm', onclick: ev => { prompt.querySelector('.quiz__ear')?.replaceWith(h('div', { html: q.reveal })); ev.target.remove(); } }, '글자로 보기')));
+        q.noText ? null : h('button', { class: 'btn btn--ghost btn--sm', onclick: ev => { prompt.querySelector('.quiz__ear')?.replaceWith(h('div', { html: q.reveal })); ev.target.remove(); } }, '글자로 보기')));
       speak(q.play, q.rate);
     }
     const btns = q.choices.map((c, i) => h('button', { class: 'choice', onclick: () => pick(i) }, h('span', { class: 'choice__key' }, String(i + 1)), h('span', { class: 'choice__text', html: c.html })));
