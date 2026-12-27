@@ -80,7 +80,7 @@ export default function test([nStr]) {
         const wrongNames = wrongIds.map(id => db.items.get(id)).filter(Boolean).map(x => x.kana && x.type === 'kana' ? x.kana : x.kanji || x.jp || x.titleKo).slice(0, 12);
         clear(root).append(resultView({
           right, total, passMark: PASS, title,
-          note: pass ? (wrongNames.length ? `다시 볼 것: ${wrongNames.join(' · ')}` : '만점입니다. 완벽해요!') : `80점 이상이어야 도장을 받습니다. 틀린 것: ${wrongNames.join(' · ')}`,
+          note: pass ? (wrongNames.length ? `다시 볼 것: ${wrongNames.join(' · ')}` : '만점이에요. 완벽해요!') : `80점 이상이어야 도장을 받아요. 틀린 것: ${wrongNames.join(' · ')}`,
           onRetry: start,
           onContinue: () => { location.hash = back; },
           continueText: completed ? 'Day 완료! 돌아가기' : pass ? '돌아가기' : '나중에 다시'

@@ -15,7 +15,7 @@ async function getJson(url) {
     if (!res.ok) throw new Error(res.status);
     return await res.json();
   } catch (e) {
-    console.warn(`데이터를 불러오지 못했습니다: ${url}`, e);
+    console.warn(`데이터를 불러오지 못했어요: ${url}`, e);
     return null;
   }
 }
@@ -37,7 +37,7 @@ function register(type, list) {
 export async function loadAll() {
   const more = import('./drama.js').then(m => m.loadDrama());
   const FILES = await getJson(INDEX);
-  if (!FILES) throw new Error('data/index.json을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.');
+  if (!FILES) throw new Error('data/index.json을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');
   const many = async urls => (await Promise.all(urls.map(getJson))).filter(Boolean).flat();
   const [kana, curriculum, vocab, kanji, grammar, reading, listening] = await Promise.all([
     getJson(FILES.kana), getJson(FILES.curriculum), many(FILES.vocab), getJson(FILES.kanji),
@@ -92,16 +92,16 @@ export function daySteps(n) {
   const steps = [];
   for (const g of it.grammar.filter(isSoundLesson)) steps.push({ key: `grammar:${g.id}`, kind: 'grammar', label: g.titleKo, sub: '규칙 읽기 → 확인 퀴즈', icon: '音', href: `#/grammar/${g.id}?day=${n}` });
   if (it.kana.length) steps.push({ key: 'kana', kind: 'learn', label: `새 글자 ${it.kana.length}자`, sub: [...new Set(it.kana.map(k => k.script === 'hiragana' ? '히라가나' : '가타카나'))].join('·'), icon: 'あ', href: `#/learn/${n}/kana` });
-  if (n === 6) steps.push({ key: 'readwords', kind: 'drill', label: '히라가나 단어 읽기 연습', sub: '배운 글자로 실제 단어를 읽어 봅니다', icon: '読', href: `#/readwords/${n}` });
+  if (n === 6) steps.push({ key: 'readwords', kind: 'drill', label: '히라가나 단어 읽기 연습', sub: '배운 글자로 실제 단어를 읽어 봐요', icon: '読', href: `#/readwords/${n}` });
   if (it.vocab.length) steps.push({ key: 'vocab', kind: 'learn', label: `새 단어 ${it.vocab.length}개`, sub: [...new Set(it.vocab.map(v => v.set).filter(Boolean)), meta.theme].filter(Boolean).join(' · '), icon: '語', href: `#/learn/${n}/vocab` });
   for (const g of it.grammar.filter(x => !isSoundLesson(x))) steps.push({ key: `grammar:${g.id}`, kind: 'grammar', label: `문법 · ${g.titleKo}`, sub: '레슨 읽기 → 확인 퀴즈', icon: '文', href: `#/grammar/${g.id}?day=${n}` });
   if (it.kanji.length) steps.push({ key: 'kanji', kind: 'learn', label: `새 한자 ${it.kanji.length}자`, sub: it.kanji.map(k => k.kanji).join(' '), icon: '漢', href: `#/learn/${n}/kanji` });
   for (const r of it.reading) steps.push({ key: `reading:${r.id}`, kind: 'reading', label: `독해 · ${r.titleKo}`, sub: '지문 읽고 문제 풀기', icon: '読', href: `#/reading/${r.id}?day=${n}` });
   for (const l of it.listening) steps.push({ key: `listening:${l.id}`, kind: 'listening', label: `청해 · ${l.title}`, sub: '듣고 문제 풀기', icon: '聴', href: `#/listening/${l.id}?day=${n}` });
-  if (meta.kind === 'final') steps.push({ key: 'final', kind: 'final', label: '수료식', sub: '12주의 기록을 돌아봅니다', icon: '祝', href: `#/final` });
+  if (meta.kind === 'final') steps.push({ key: 'final', kind: 'final', label: '수료식', sub: '12주의 기록을 돌아봐요', icon: '祝', href: `#/final` });
   else {
     const label = meta.kind === 'mock' ? '모의고사 (50문항)' : meta.kind === 'review' ? '주간 테스트' : '오늘의 마무리 테스트';
-    steps.push({ key: 'test', kind: 'test', label, sub: '80% 이상이면 도장을 받습니다', icon: '試', href: `#/test/${n}` });
+    steps.push({ key: 'test', kind: 'test', label, sub: '80% 이상이면 도장을 받아요', icon: '試', href: `#/test/${n}` });
   }
   return steps;
 }

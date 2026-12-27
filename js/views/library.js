@@ -10,9 +10,9 @@ import { toHiragana } from '../romaji.js';
 
 export function library() {
   const tiles = [
-    ['#/kana', 'あ', '가나 표', '히라가나·가타카나 전체 표, 획순, 발음'],
+    ['#/kana', 'あ', '가나 표', '히라가나·가타카나 전체 표, 쓰는 순서, 발음'],
     ['#/vocab', '語', '단어장', `${db.vocab.length}개 단어 검색·필터`],
-    ['#/kanji', '漢', '한자', `N5 한자 ${db.kanji.length}자, 훈음과 획순`],
+    ['#/kanji', '漢', '한자', `N5 한자 ${db.kanji.length}자, 훈음과 쓰는 순서`],
     ['#/grammar', '文', '문법', `${db.grammar.length}개 레슨 다시 읽기`],
     ['#/review', '復', '카드 복습', '카드를 넘기며 스스로 매기는 복습'],
     ['#/drill', '活', '활용 연습', 'ます형·て형·ない형… 동사·형용사 변환 훈련'],
@@ -60,7 +60,7 @@ export function kanaChart() {
   }
   draw();
   return h('div', { class: 'page' },
-    pageHead({ back: '#/lib', kicker: '五十音図', title: '가나 표', tate: '仮名', lead: '글자를 누르면 발음·획순·따라 쓰기가 열립니다.' }),
+    pageHead({ back: '#/lib', kicker: '五十音図', title: '가나 표', tate: '仮名', lead: '글자를 누르면 발음·쓰는 순서·따라 쓰기가 열려요.' }),
     segmented([{ value: 'hiragana', label: 'ひらがな 히라가나' }, { value: 'katakana', label: 'カタカナ 가타카나' }], script, v => { script = v; draw(); }),
     legend(), body);
 }
@@ -87,7 +87,7 @@ export function vocabList() {
       h('span', { class: 'row__text' }, h('span', { class: 'row__title jp', html: wordRuby(v) }), h('span', { class: 'row__sub' }, v.ko)),
       h('span', { class: 'row__aside' }, `${v.pos} · D${v.day}`)))));
     if (found.length > 300) list.append(h('li', { class: 'listinfo' }, `…외 ${found.length - 300}개. 검색어로 좁혀 보세요.`));
-    if (!found.length) list.append(h('li', null, emptyState('無', '찾는 단어가 없습니다', '다른 검색어를 시도해 보세요.')));
+    if (!found.length) list.append(h('li', null, emptyState('無', '찾는 단어가 없어요', '다른 검색어를 시도해 보세요.')));
   }
   draw();
   return h('div', { class: 'page' },
@@ -101,9 +101,9 @@ export function vocabList() {
 
 // ───────── 한자 ─────────
 export function kanjiGrid() {
-  if (!db.kanji.length) return h('div', { class: 'page' }, pageHead({ back: '#/lib', title: '한자', tate: '漢字' }), emptyState('漢', '한자 데이터를 불러오지 못했습니다', ''));
+  if (!db.kanji.length) return h('div', { class: 'page' }, pageHead({ back: '#/lib', title: '한자', tate: '漢字' }), emptyState('漢', '한자 데이터를 불러오지 못했어요', ''));
   return h('div', { class: 'page' },
-    pageHead({ back: '#/lib', kicker: `JLPT N5 · ${db.kanji.length}字`, title: '한자', tate: '漢字', lead: '한국 한자음을 알면 일본어 음독이 보입니다. 글자를 눌러 요령을 확인하세요.' }),
+    pageHead({ back: '#/lib', kicker: `JLPT N5 · ${db.kanji.length}字`, title: '한자', tate: '漢字', lead: '한국 한자음을 알면 일본어 음독이 보여요. 글자를 눌러 요령을 확인하세요.' }),
     legend(),
     h('div', { class: 'kgrid kgrid--kanji' }, db.kanji.map(k => h('button', { class: `kcell ${statusClass(k.id)}`, onclick: () => modal(kanjiDetail(k, { withSrs: true })) },
       h('span', { class: 'glyph' }, k.kanji), h('span', { class: 'kcell__rom', html: esc(k.hun) })))));

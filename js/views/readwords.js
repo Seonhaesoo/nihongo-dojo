@@ -40,7 +40,7 @@ export default function readwords([nStr]) {
     clear(root).append(h('div', { class: 'result' },
       h('p', { class: 'kicker' }, '읽기 연습 완료'),
       h('p', { class: 'result__big jp' }, 'すらすら！'),
-      h('p', { class: 'result__detail' }, `단어 ${words.length}개를 읽었습니다. 글자가 단어로 보이기 시작하면 성공입니다.`),
+      h('p', { class: 'result__detail' }, `단어 ${words.length}개를 읽었어요. 글자가 단어로 보이기 시작하면 성공이에요.`),
       h('div', { class: 'result__actions' }, h('a', { class: 'btn btn--primary btn--lg', href: back }, completed ? 'Day 완료! 돌아가기' : '다음 단계로'))));
   }
 

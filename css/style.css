@@ -600,3 +600,5 @@ li:last-child > .path__row { border-bottom: 0; }
 .talk__jp { display: block; font-size: 19px; line-height: 1.9; } .talk__ko { display: block; font-size: 14px; color: var(--ink-2); word-break: keep-all; } .talk.is-on .talk__b { border-color: var(--shu); box-shadow: 0 0 0 1px var(--shu); }
 .talk__dots { font-size: 10px; letter-spacing: 3px; color: var(--ink-3); } .talk.is-on .talk__dots { color: var(--shu); } .scene--ear .talks { gap: 6px; } .scene--ear .talk__b { padding: 4px 14px; }
 .scene__list { display: flex; flex-wrap: wrap; gap: 8px; } .scene__list .seg__btn { border: 1px solid var(--line); } .scene__opt { display: inline-flex; gap: 6px; align-items: center; margin-top: 8px; font-size: 15px; }
+/* 두 소리 견줘 듣기 */
+.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; } .cmp__btn { padding: 12px 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; } .cmp__btn b { font-size: 18px; } .cmp__tip { margin: 0; }

@@ -26,7 +26,7 @@ export default function freequiz() {
     const { items, lessons } = pool();
     const size = items.length + lessons.length * 8;
     clear(root).append(h('div', { class: 'page' },
-      pageHead({ back: '#/lib', kicker: 'FREE PRACTICE', title: '자유 퀴즈', tate: '試験', lead: '도장과는 상관없는 연습장입니다. 틀려도 되니 마음껏 풀어 보세요.' }),
+      pageHead({ back: '#/lib', kicker: 'FREE PRACTICE', title: '자유 퀴즈', tate: '試験', lead: '도장과는 상관없는 연습장이에요. 틀려도 되니 마음껏 풀어 보세요.' }),
       h('section', { class: 'card form' },
         h('div', { class: 'form__row' }, h('span', { class: 'form__label' }, '영역'),
           h('div', { class: 'checks' }, TYPES.map(([k, l]) => h('label', { class: `check${types.has(k) ? ' is-on' : ''}` },
@@ -37,7 +37,7 @@ export default function freequiz() {
           h('div', { class: 'seg' }, [10, 20, 40].map(n => h('button', { class: `seg__btn${count === n ? ' is-active' : ''}`, onclick: () => { count = n; setup(); } }, String(n))))),
         h('label', { class: 'checkline' }, h('input', { type: 'checkbox', checked: typing || undefined, onchange: e => { typing = e.target.checked; } }),
           h('span', null, '입력형 문제 섞기'), h('small', null, ' — 로마자로 직접 입력 (PC 추천)')),
-        h('button', { class: 'btn btn--primary btn--lg btn--block', disabled: !size || undefined, onclick: run }, size ? `시작 (출제 가능 ${size}문항)` : scope === 'weak' ? '아직 틀린 문제가 없습니다' : '해당하는 항목이 없습니다'))));
+        h('button', { class: 'btn btn--primary btn--lg btn--block', disabled: !size || undefined, onclick: run }, size ? `시작 (출제 가능 ${size}문항)` : scope === 'weak' ? '아직 틀린 문제가 없어요' : '해당하는 항목이 없어요'))));
   }
 
   function run() {

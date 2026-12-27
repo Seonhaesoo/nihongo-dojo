@@ -187,7 +187,7 @@ export function runQuiz(root, questions, opts = {}) {
   const body = h('div', { class: 'quiz__body' });
   const foot = h('footer', { class: 'quiz__foot' });
   const exit = h('button', { class: 'quiz__exit', 'aria-label': '그만두기', onclick: async () => {
-    if (await confirmDialog('여기서 그만둘까요? 진행 중인 내용은 저장되지 않습니다.', { okText: '그만두기', cancelText: '계속하기' })) { cleanup?.(); opts.onExit?.(); }
+    if (await confirmDialog('여기서 그만둘까요? 진행 중인 내용은 저장되지 않아요.', { okText: '그만두기', cancelText: '계속하기' })) { cleanup?.(); opts.onExit?.(); }
   } }, '×');
   clear(root).append(h('div', { class: 'quiz' },
     h('header', { class: 'quiz__bar' }, exit, h('div', { class: 'progress' }, fill), count), body, foot));

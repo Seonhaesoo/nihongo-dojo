@@ -108,7 +108,7 @@ async function route() {
     clear(viewEl).append(el);
   } catch (e) {
     console.error(e);
-    clear(viewEl).append(h('div', { class: 'page' }, h('h1', { class: 'h1' }, '문제가 생겼습니다'), h('p', null, String(e.message || e)), h('a', { class: 'btn btn--primary', href: '#/' }, '홈으로')));
+    clear(viewEl).append(h('div', { class: 'page' }, h('h1', { class: 'h1' }, '문제가 생겼어요'), h('p', null, String(e.message || e)), h('a', { class: 'btn btn--primary', href: '#/' }, '홈으로')));
   }
   viewEl.scrollTop = 0;
   window.scrollTo(0, 0);

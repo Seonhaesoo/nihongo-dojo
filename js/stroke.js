@@ -64,12 +64,12 @@ function play(svg) {
 /** 글자(한 글자 또는 きゃ 같은 두 글자)의 획순 플레이어 */
 export function strokePlayer(text) {
   const chars = [...text];
-  const stage = h('div', { class: 'stroke__stage' }, h('p', { class: 'stroke__loading' }, '획순을 불러오는 중…'));
-  const replay = h('button', { class: 'btn btn--ghost btn--sm', type: 'button', disabled: true }, '▶ 획순 다시 보기');
+  const stage = h('div', { class: 'stroke__stage' }, h('p', { class: 'stroke__loading' }, '쓰는 순서을 불러오는 중…'));
+  const replay = h('button', { class: 'btn btn--ghost btn--sm', type: 'button', disabled: true }, '▶ 쓰는 순서 다시 보기');
   const wrap = h('div', { class: 'stroke' }, stage, replay);
   Promise.all(chars.map(fetchPaths)).then(all => {
     if (all.some(p => !p)) {
-      clear(stage).append(h('p', { class: 'stroke__loading' }, '획순 데이터를 불러오지 못했습니다. (인터넷 연결 필요)'));
+      clear(stage).append(h('p', { class: 'stroke__loading' }, '쓰는 순서 자료를 불러오지 못했어요. (인터넷 연결 필요)'));
       return;
     }
     const svgs = all.map(drawChar);

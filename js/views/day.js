@@ -18,7 +18,7 @@ function celebrate(n) {
       stamp('済', { size: 'xl', animate: true }),
       h('p', { class: 'celebrate__title' }, `Day ${n} 완료`),
       h('p', { class: 'celebrate__sub jp', html: ruby('お{疲|つか}れ{様|さま}でした！') }),
-      h('p', { class: 'celebrate__hint' }, '화면을 누르면 닫힙니다')));
+      h('p', { class: 'celebrate__hint' }, '화면을 누르면 닫혀요')));
   document.body.append(el);
   setTimeout(() => el.remove(), 4200);
 }
@@ -36,7 +36,7 @@ export default function day([nStr]) {
 
   const reviewRow = h('a', { class: `step${due ? '' : ' is-done'}`, href: due ? '#/review' : null },
     h('span', { class: 'step__icon' }, '復'),
-    h('span', { class: 'step__text' }, h('span', { class: 'step__label' }, due ? `복습 ${due}장` : '복습 완료'), h('span', { class: 'step__sub' }, due ? '새 학습 전에 먼저 비우는 것을 권합니다' : '밀린 카드가 없습니다')),
+    h('span', { class: 'step__text' }, h('span', { class: 'step__label' }, due ? `복습 ${due}장` : '복습 완료'), h('span', { class: 'step__sub' }, due ? '새 학습 전에 먼저 비우는 것을 권해요' : '밀린 카드가 없어요')),
     h('span', { class: 'step__state' }, due ? '시작 →' : '✓'));
 
   const rows = steps.map(s => {
@@ -49,20 +49,20 @@ export default function day([nStr]) {
   });
 
   const skip = async () => {
-    if (!(await confirmDialog(`Day ${n}을(를) 이미 아는 내용으로 보고 완료 처리할까요? 이날의 글자·단어·한자가 복습 카드에 추가됩니다.`, { okText: '완료 처리' }))) return;
+    if (!(await confirmDialog(`Day ${n}을(를) 이미 아는 내용으로 보고 완료 처리할까요? 이날의 글자·단어·한자가 복습 카드에 추가돼요.`, { okText: '완료 처리' }))) return;
     const it = dayItems(n);
     store.addCards([...it.kana, ...it.vocab, ...it.kanji].map(x => x.id));
     it.grammar.forEach(g => { store.markLesson(g.id, 0); store.addCards(sentenceCardIds(g)); });
     steps.forEach(s => store.markStep(n, s.key, { skipped: true }));
     store.completeDay(n);
-    toast(`Day ${n} 완료 처리했습니다`);
+    toast(`Day ${n} 완료 처리했어요`);
     location.hash = n < total ? `#/day/${n + 1}` : '#/';
   };
 
   return h('div', { class: 'page' },
     pageHead({ back: '#/plan', kicker: `${meta.week}주차 · ${week.title || ''}`, title: meta.title || `Day ${n}`, tate: `第${n}日`, lead: meta.desc,
       right: done ? stamp('済', { size: 'lg' }) : null }),
-    n > cur && !done ? h('p', { class: 'notice' }, `지금 순서는 Day ${cur}입니다. 앞의 Day를 건너뛰면 예문의 단어·문법이 낯설 수 있습니다.`) : null,
+    n > cur && !done ? h('p', { class: 'notice' }, `지금 순서는 Day ${cur}예요. 앞의 Day를 건너뛰면 예문의 단어·문법이 낯설 수 있어요.`) : null,
     h('section', { class: 'steps' }, reviewRow, ...rows),
     meta.tips?.length ? h('section', { class: 'card card--note' }, h('h2', { class: 'h2' }, '오늘의 요령'), h('ul', { class: 'tips' }, meta.tips.map(t => h('li', { html: rich(t) })))) : null,
     h('div', { class: 'day-nav' },

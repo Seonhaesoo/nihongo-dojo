@@ -67,7 +67,7 @@ export default function review() {
     document.body.classList.remove('is-focus');
     root.append(h('div', { class: 'page' },
       pageHead({ title: '복습', tate: '復習', kicker: 'SPACED REPETITION' }),
-      emptyState('済', '복습할 카드가 없습니다', Object.keys(store.getState().cards).length ? `오늘 몫은 끝났습니다. 내일 ${tomorrow}장이 돌아옵니다.` : '새 학습을 마치면 다음 날부터 카드가 복습으로 돌아옵니다. 잊어버릴 때쯤 다시 보여 주는 것이 이 코스의 핵심입니다.',
+      emptyState('済', '복습할 카드가 없어요', Object.keys(store.getState().cards).length ? `오늘 몫은 끝났어요. 내일 ${tomorrow}장이 돌아와요.` : '새 학습을 마치면 다음 날부터 카드가 복습으로 돌아와요. 잊어버릴 때쯤 다시 보여 주는 것이 이 코스의 핵심이에요.',
         h('a', { class: 'btn btn--primary btn--lg', href: `#/day/${store.currentDay()}` }, '오늘의 수련으로'))));
     return root;
   }
@@ -129,7 +129,7 @@ export default function review() {
       h('p', { class: 'kicker' }, '복습 완료'),
       h('div', { class: 'result__score is-pass' }, h('span', { class: 'result__num' }, String(seen)), h('span', { class: 'result__unit' }, '枚')),
       h('p', { class: 'result__detail' }, `${seen}장 복습 · 한 번에 떠올린 비율 ${pct(good, seen)}%`),
-      h('p', { class: 'result__note' }, rest ? `아직 ${rest}장이 남았습니다.` : `오늘 복습을 모두 비웠습니다. 내일은 ${fc[1]}장이 기다립니다.`),
+      h('p', { class: 'result__note' }, rest ? `아직 ${rest}장이 남았어요.` : `오늘 복습을 모두 비웠어요. 내일은 ${fc[1]}장이 기다려요.`),
       h('div', { class: 'result__actions' },
         rest ? h('button', { class: 'btn btn--primary btn--lg', onclick: () => { location.hash = '#/'; setTimeout(() => { location.hash = '#/review'; }, 0); } }, '이어서 복습') : null,
         h('a', { class: `btn ${rest ? 'btn--ghost' : 'btn--primary'} btn--lg`, href: `#/day/${store.currentDay()}` }, '오늘의 수련으로'))));

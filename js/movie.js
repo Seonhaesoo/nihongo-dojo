@@ -36,13 +36,16 @@ export function phrasePage(groups, row) {
     groups.map(g => h('section', { class: 'card' }, h('h2', { class: 'h2', style: { marginBottom: '12px' } }, g.title), h('div', { class: 'examples' }, g.list.map(row)))));
 }
 
-/** o: { count, listen, start(root, rate, done, set) } — set 이 'movie' 면 자주 듣는 말에서 낸다. done({right,total}) 를 부르면 끝 화면이 나온다 */
+/** 두 소리를 번갈아 듣는 단추. 문제의 풀이 자리에 넣는다 */
+export const compare = (tip, items) => `<p class="cmp__tip">${tip}</p><div class="cmp">${items.map(([say, html]) => `<button type="button" class="cmp__btn" data-say="${say}">🔊 ${html}</button>`).join('')}</div>`;
+
+/** o: { count, listen, speak, start(root, rate, done, set) } — set 이 'movie' 면 자주 듣는 말에서 낸다. done({right,total}) 를 부르면 끝 화면이 나온다 */
 export function earTraining(o) {
-  const root = h('div', { class: 'session' });
+  const root = h('div', { class: 'session', onclick: e => { const t = e.target.closest?.('[data-say]'); if (t) o.speak(t.dataset.say); } });
   const home = () => h('a', { class: 'btn btn--ghost btn--lg btn--block', href: '#/' }, '첫 화면으로');
   const page = (title, lead, ...btns) => { root._cleanup?.(); root._cleanup = null; clear(root).append(h('div', { class: 'result' }, h('div', { class: 'quiz__ear', 'aria-hidden': 'true' }, '🔊'), h('h1', { class: 'h1' }, title), h('p', { class: 'result__detail' }, lead), h('div', { class: 'result__actions result__actions--stack' }, btns, home()))); window.scrollTo(0, 0); };
-  const go = (rate, set) => o.start(root, rate, ({ right, total }) => page(`${total}개 중 ${right}개를 알아들었어요`, right >= total * .8 ? '귀가 열리고 있어요. 더 빠르게도 해 보세요.' : '틀린 문장은 소리 내어 따라 말하면 다음에 들려요.', ...choose()), set);
-  const choose = () => [h('button', { class: 'btn btn--primary btn--lg btn--block', onclick: () => go(1, 'movie') }, '영화에서 자주 듣는 말'), o.count >= 6 ? h('button', { class: 'btn btn--ghost btn--lg btn--block', onclick: () => go(1) }, '배운 문장, 보통 빠르기') : null, o.count >= 6 ? h('button', { class: 'btn btn--ghost btn--lg btn--block', onclick: () => go(1.25) }, '배운 문장, 영화처럼 빠르게') : null];
+  const go = (rate, set) => o.start(root, rate, ({ right, total }) => page(`${total}개 중 ${right}개를 알아들었어요`, set === 'pair' ? '틀린 짝은 두 소리를 번갈아 눌러 들어 보세요. 며칠 하면 갈라져 들려요.' : right >= total * .8 ? '귀가 열리고 있어요. 더 빠르게도 해 보세요.' : '틀린 문장은 소리 내어 따라 말하면 다음에 들려요.', ...choose()), set);
+  const choose = () => [h('button', { class: 'btn btn--primary btn--lg btn--block', onclick: () => go(1, 'movie') }, '영화에서 자주 듣는 말'), h('button', { class: 'btn btn--ghost btn--lg btn--block', onclick: () => go(.9, 'pair') }, '헷갈리는 소리 가려듣기'), o.count >= 6 ? h('button', { class: 'btn btn--ghost btn--lg btn--block', onclick: () => go(1) }, '배운 문장, 보통 빠르기') : null, o.count >= 6 ? h('button', { class: 'btn btn--ghost btn--lg btn--block', onclick: () => go(1.25) }, '배운 문장, 영화처럼 빠르게') : null];
   if (!o.listen) page('소리가 나지 않는 기기예요', '설정에서 음성 넣는 방법을 봐 주세요.');
   else page('귀 훈련', `글자 없이 소리만 듣고 뜻을 골라요. 한 번에 10문제예요.${o.count < 6 ? ' 문장 수업을 두세 개 마치면 배운 문장으로도 할 수 있어요.' : ''}`, ...choose());
   return root;

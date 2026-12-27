@@ -25,8 +25,8 @@ export default function drill() {
     const pool = words();
     const learnedCount = db.vocab.filter(v => store.hasCard(v.id) && (target === 'verb' ? /^동사/.test(v.pos) : /형용사$/.test(v.pos))).length;
     clear(root).append(h('div', { class: 'page' },
-      pageHead({ back: '#/lib', kicker: 'CONJUGATION DRILL', title: '활용 연습', tate: '活用', lead: 'て형은 규칙을 아는 것만으로는 부족합니다. 입에서 바로 나올 때까지 반복하세요.' }),
-      !db.vocab.length ? emptyState('活', '단어 데이터가 없습니다', '') : h('section', { class: 'card form' },
+      pageHead({ back: '#/lib', kicker: 'CONJUGATION DRILL', title: '활용 연습', tate: '活用', lead: 'て형은 규칙을 아는 것만으로는 부족해요. 입에서 바로 나올 때까지 반복하세요.' }),
+      !db.vocab.length ? emptyState('活', '단어 데이터가 없어요', '') : h('section', { class: 'card form' },
         h('div', { class: 'form__row' }, h('span', { class: 'form__label' }, '대상'),
           h('div', { class: 'seg' }, [['verb', '동사'], ['adj', '형용사']].map(([k, l]) => h('button', { class: `seg__btn${target === k ? ' is-active' : ''}`, onclick: () => { target = k; setup(); } }, l)))),
         h('div', { class: 'form__row' }, h('span', { class: 'form__label' }, '바꿀 형태'),

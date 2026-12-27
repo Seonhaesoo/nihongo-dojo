@@ -34,12 +34,12 @@ export default function plan() {
   });
 
   return h('div', { class: 'page' },
-    pageHead({ back: '#/course', kicker: '12 WEEKS · 84 DAYS', title: '84일 집중 과정', tate: '計画', lead: '같은 내용을 하루 90분 넘게 몰아서 하는 방식입니다. 하루에 한 Day. 더 달리고 싶은 날은 다음 Day를 미리 해도 됩니다. 띠 색은 주차가 오를수록 짙어집니다.' }),
+    pageHead({ back: '#/course', kicker: '12 WEEKS · 84 DAYS', title: '84일 집중 과정', tate: '計画', lead: '같은 내용을 하루 90분 넘게 몰아서 하는 방식이에요. 하루에 한 Day. 더 달리고 싶은 날은 다음 Day를 미리 해도 돼요. 띠 색은 주차가 오를수록 짙어져요.' }),
     h('section', { class: 'plan' }, weeks),
     h('section', { class: 'card card--note' },
       h('h2', { class: 'h2' }, '하루 수련 순서'),
       h('ol', { class: 'steps-guide' },
-        h('li', null, h('b', null, '복습'), ' — 밀린 카드부터 비웁니다. 복습이 이 코스의 심장입니다.'),
-        h('li', null, h('b', null, '새 학습'), ' — 글자·문법·단어·한자를 소리 내어 익힙니다.'),
-        h('li', null, h('b', null, '마무리 테스트'), ' — 80% 이상이면 그날의 도장이 찍힙니다.'))));
+        h('li', null, h('b', null, '복습'), ' — 밀린 카드부터 비워요. 복습이 이 코스의 심장이에요.'),
+        h('li', null, h('b', null, '새 학습'), ' — 글자·문법·단어·한자를 소리 내어 익혀요.'),
+        h('li', null, h('b', null, '마무리 테스트'), ' — 80% 이상이면 그날의 도장이 찍혀요.'))));
 }

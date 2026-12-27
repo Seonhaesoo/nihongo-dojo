@@ -5,11 +5,12 @@ import * as store from '../store.js';
 import { course, plain, finishLesson, nextLesson, lessonsToday, isDone, doneCount } from '../course.js';
 import { exampleBlock, speakBtn, stamp } from '../ui.js';
 import { detailFor, speechOf } from '../cards.js';
-import { autoSpeak, canListen, stop } from '../tts.js';
+import { autoSpeak, canListen, speak, stop } from '../tts.js';
 import { runQuiz, kanaQuestion, vocabQuestion, kanjiQuestion, grammarQuestion, questionFor, conjQuestion, sentenceQuestion, readWordQuestion } from '../quiz.js';
-import { wordHangul } from '../hangul.js';
+import { wordHangul, kanaHangul } from '../hangul.js';
 import { EASY } from '../easy.js';
-import { moviePlan, earTraining, phrasePage } from '../movie.js';
+import { moviePlan, earTraining, phrasePage, compare } from '../movie.js';
+import { PAIRS, pairsOf } from '../pairs.js';
 import { PHRASES } from '../phrases.js';
 import { listenScreen, textScreen, aboutQuestions, lineQuestions, lineQuestion } from './scene.js';
 import { GRADE } from '../srs.js';
@@ -203,7 +204,11 @@ export function earView() {
   heard.push(...course().lessons.filter(l => l.stage.drama && l.kind === 'end' && isDone(l)).flatMap(unitWords).map(v => v.ex));
   const pool = course().lessons.filter(l => l.kind === 'points' && isDone(l)).map(l => [db.items.get(l.g), l]).filter(([g]) => !isSoundLesson(g))
     .flatMap(([g, l]) => l.points.flatMap(i => g.points[i].examples)).filter(e => !e.jp.includes('→')).concat(heard);
-  return earTraining({ count: pool.length, listen: canListen(), start: (root, rate, done, set) => runQuiz(root, sample(set === 'movie' ? MOVIE : pool, 10).map(e => {
+  const pairQ = ({ tip, a, b }) => {
+    const [me, other] = Math.random() < .5 ? [a, b] : [b, a], html = ([k, ko]) => `<b class="jp">${k}</b> ${esc(ko)}`;
+    return { kind: 'choice', label: '어느 쪽으로 들리나요?', promptHtml: '<span class="quiz__ear">🔊</span>', revealHtml: `<span class="quiz__big jp">${me[0]}</span>`, speakOnShow: me[0], replay: me[0], rate: .9, speak: me[0], afterHtml: compare(tip, [a, b].map(x => [x[0], html(x)])), choices: [a, b].map(x => ({ html: `${html(x)} <small class="say">${kanaHangul(x[0])}</small>`, correct: x === me })) };
+  };
+  return earTraining({ speak, count: pool.length, listen: canListen(), start: (root, rate, done, set) => runQuiz(root, set === 'pair' ? sample(pairsOf(PAIRS), 10).map(pairQ) : sample(set === 'movie' ? MOVIE : pool, 10).map(e => {
     const q = sentenceQuestion(e, set === 'movie' ? MOVIE : pool);
     return q && { ...q, label: '듣고 뜻을 고르세요', revealHtml: q.promptHtml, promptHtml: '<span class="quiz__ear">🔊</span>', speakOnShow: e.jp, replay: e.jp, rate };
   }), { requeue: true, onExit: () => { location.hash = '#/'; }, onDone: done }) });

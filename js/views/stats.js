@@ -48,7 +48,7 @@ export default function stats() {
         h('span', { class: 'bars__val' }, String(v)),
         h('span', { class: `bars__bar${i === 0 ? ' is-today' : ''}`, style: { height: `${Math.max(3, (v / fcMax) * 100)}%` } }),
         h('span', { class: 'bars__label' }, i === 0 ? '오늘' : weekdayKo(today + i))))),
-      h('p', { class: 'card__foot' }, '복습을 하루 미루면 다음 날 두 배로 쌓입니다. 새 학습보다 복습이 먼저입니다.')),
+      h('p', { class: 'card__foot' }, '복습을 하루 미루면 다음 날 두 배로 쌓여요. 새 학습보다 복습이 먼저예요.')),
 
     h('section', { class: 'card' },
       h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, '최근 7일')),

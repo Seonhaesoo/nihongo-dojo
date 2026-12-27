@@ -9,7 +9,7 @@ import { checkDayComplete } from './day.js';
 const PASS = 75;
 
 export function grammarList() {
-  if (!db.grammar.length) return h('div', { class: 'page' }, pageHead({ back: '#/lib', title: '문법', tate: '文法' }), emptyState('文', '레슨을 불러오지 못했습니다', '데이터 파일을 확인해 주세요.'));
+  if (!db.grammar.length) return h('div', { class: 'page' }, pageHead({ back: '#/lib', title: '문법', tate: '文法' }), emptyState('文', '레슨을 불러오지 못했어요', '데이터 파일을 확인해 주세요.'));
   const byWeek = new Map();
   for (const g of db.grammar) {
     const w = dayMeta(g.day)?.week || 0;
@@ -17,7 +17,7 @@ export function grammarList() {
     byWeek.get(w).push(g);
   }
   return h('div', { class: 'page' },
-    pageHead({ back: '#/lib', kicker: `${db.grammar.length} LESSONS`, title: '문법', tate: '文法', lead: '한국어와 같은 점은 짧게, 다른 점은 확실하게. 모든 레슨은 언제든 다시 읽을 수 있습니다.' }),
+    pageHead({ back: '#/lib', kicker: `${db.grammar.length} LESSONS`, title: '문법', tate: '文法', lead: '한국어와 같은 점은 짧게, 다른 점은 확실하게. 모든 레슨은 언제든 다시 읽을 수 있어요.' }),
     [...byWeek.entries()].map(([w, list]) => h('section', { class: 'card' },
       h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, `${w}주차 · ${weekMeta(w)?.title || ''}`)),
       h('ul', { class: 'rows' }, list.map(g => {
@@ -85,7 +85,7 @@ export function grammarLesson([id], query = {}) {
         }
         clear(holder).append(resultView({
           right, total, passMark: PASS, title: g.titleKo,
-          note: pass ? (isSoundLesson(g) ? '규칙을 이해했으니 이제 글자를 익힐 차례입니다.' : '이 레슨의 대표 예문이 복습 카드에 추가되었습니다.') : '레슨을 다시 읽고 도전해 보세요. 75점 이상이면 통과입니다.',
+          note: pass ? (isSoundLesson(g) ? '규칙을 이해했으니 이제 글자를 익힐 차례예요.' : '이 레슨의 대표 예문이 복습 카드에 추가됐어요.') : '레슨을 다시 읽고 도전해 보세요. 75점 이상이면 통과예요.',
           onRetry: pass ? quiz : lesson,
           onContinue: () => { document.body.classList.remove('is-focus'); location.hash = back; },
           continueText: completed ? 'Day 완료! 돌아가기' : dayCtx ? '다음 단계로' : '목록으로'

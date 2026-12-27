@@ -1,6 +1,8 @@
 // 수업 한 개(보기 → 문제 → 다음 수업)와 복습
 import { h, clear, rich, shuffle, sample, confirmDialog } from '../../js/util.js';
-import { moviePlan, earTraining, phrasePage } from '../../js/movie.js';
+import { moviePlan, earTraining, phrasePage, compare } from '../../js/movie.js';
+import { pairsOf } from '../../js/pairs.js';
+import { PAIRS } from './pairs.js';
 import { PHRASES } from './phrases.js';
 import { stages, lessons, byId, words, sentences, nextLesson, doneCount, cardsOf, knownWords, knownSentences } from './course.js';
 import * as store from './store.js';
@@ -106,7 +108,11 @@ const MOVIE = PHRASES.flatMap(g => g.list);
 export const phrasesView = () => phrasePage(PHRASES, exRow);
 export function earView() {
   const pool = lessons.filter(l => l.stage.no > 1 && store.isDone(l.id)).flatMap(l => (l.kind === 'points' ? l.points.flatMap(p => p.ex) : l.kind === 'talk' || l.kind === 'scene' ? l.unit.talk.filter(x => x.zh.length > 4) : []));
-  return earTraining({ count: pool.length, listen: canListen(), start: (root, rate, done, set) => runQuiz(root, sample(set === 'movie' ? MOVIE : pool, 10).map(x => { const q = meaningQ(x, set === 'movie' ? MOVIE : pool, 'listen'); return q && { ...q, rate }; }), { onExit: home, onDone: done }) });
+  const pairQ = ({ tip, a, b }) => {
+    const w = [a, b].map(([zh, py, ko]) => ({ zh, py, ko })), me = sample(w, 1)[0], html = x => `${full(x)} <span class="cmp__ko">${x.ko}</span>`;
+    return { label: '어느 쪽으로 들리나요?', prompt: '<span class="quiz__ear">🔊</span>', play: me.zh, rate: .9, reveal: full(me), speak: me.zh, fixed: true, after: compare(tip, w.map(x => [x.zh, html(x)])), choices: w.map(x => ({ html: html(x), ok: x === me })) };
+  };
+  return earTraining({ speak, count: pool.length, listen: canListen(), start: (root, rate, done, set) => runQuiz(root, set === 'pair' ? sample(pairsOf(PAIRS), 10).map(pairQ) : sample(set === 'movie' ? MOVIE : pool, 10).map(x => { const q = meaningQ(x, set === 'movie' ? MOVIE : pool, 'listen'); return q && { ...q, rate }; }), { onExit: home, onDone: done }) });
 }
 
 export const REVIEW = 20;

@@ -32,7 +32,7 @@ export function load() {
       const parsed = JSON.parse(raw);
       state = { ...fresh(), ...parsed, settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) } };
     }
-  } catch (e) { console.warn('저장 데이터를 읽지 못했습니다', e); }
+  } catch (e) { console.warn('저장 데이터를 읽지 못했어요', e); }
   return state;
 }
 
@@ -177,7 +177,7 @@ export function exportData() { return JSON.stringify({ app: 'nihongo-dojo', expo
 export function importData(text) {
   const obj = JSON.parse(text);
   const s = obj.state || obj;
-  if (!s || typeof s !== 'object' || !s.cards || !s.days) throw new Error('일본어 도장 백업 파일이 아닙니다.');
+  if (!s || typeof s !== 'object' || !s.cards || !s.days) throw new Error('일본어 도장 백업 파일이 아니에요.');
   state = { ...fresh(), ...s, settings: { ...DEFAULT_SETTINGS, ...(s.settings || {}) } };
   flush(); emit();
 }

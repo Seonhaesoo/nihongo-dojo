@@ -40,7 +40,7 @@ export default function learn([nStr, kind]) {
     const it = group[idx];
     const seen = groups.slice(0, gi).reduce((a, g) => a + g.length, 0) + idx;
     const exit = h('button', { class: 'quiz__exit', 'aria-label': '그만두기', onclick: async () => {
-      if (await confirmDialog('학습을 그만둘까요? 이 단계는 처음부터 다시 하게 됩니다.', { okText: '그만두기', cancelText: '계속하기' })) location.hash = back;
+      if (await confirmDialog('학습을 그만둘까요? 이 단계는 처음부터 다시 하게 돼요.', { okText: '그만두기', cancelText: '계속하기' })) location.hash = back;
     } }, '×');
     const next = () => (idx + 1 < group.length ? intro(idx + 1) : practice());
     const onKey = e => {
@@ -75,7 +75,7 @@ export default function learn([nStr, kind]) {
     clear(root).append(h('div', { class: 'result' },
       h('p', { class: 'kicker' }, `${gi} / ${groups.length} 묶음 완료`),
       h('p', { class: 'result__big jp' }, 'その調子！'),
-      h('p', { class: 'result__detail' }, `좋아요, 그 기세로! 다음 ${KIND_KO[kind]} ${groups[gi].length}개로 넘어갑니다.`),
+      h('p', { class: 'result__detail' }, `좋아요, 그 기세로! 다음 ${KIND_KO[kind]} ${groups[gi].length}개로 넘어가요.`),
       h('div', { class: 'result__actions' }, h('button', { class: 'btn btn--primary btn--lg', onclick: () => intro(0) }, '계속'))));
   }
 
@@ -88,7 +88,7 @@ export default function learn([nStr, kind]) {
     clear(root).append(h('div', { class: 'result' },
       h('p', { class: 'kicker' }, '새 학습 완료'),
       h('p', { class: 'result__big jp' }, 'よくできました'),
-      h('p', { class: 'result__detail' }, `${KIND_KO[kind]} ${items.length}개를 익혔습니다.${added ? ` 내일부터 복습 카드 ${added}장이 돌아옵니다.` : ''}`),
+      h('p', { class: 'result__detail' }, `${KIND_KO[kind]} ${items.length}개를 익혔어요.${added ? ` 내일부터 복습 카드 ${added}장이 돌아와요.` : ''}`),
       h('div', { class: 'result__actions' },
         h('a', { class: 'btn btn--primary btn--lg', href: back }, completed ? 'Day 완료! 돌아가기' : '다음 단계로'))));
   }

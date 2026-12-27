@@ -12,9 +12,9 @@ export function readingList() {
     h('span', { class: 'row__num' }, num), h('span', { class: 'row__text' }, h('span', { class: 'row__title jp', html: title }), h('span', { class: 'row__sub' }, sub)),
     done ? stamp('済', { size: 'xs' }) : null));
   const isDone = (day, key) => store.isStepDone(day, key);
-  if (!db.reading.length && !db.listening.length) return h('div', { class: 'page' }, pageHead({ back: '#/lib', title: '독해·청해', tate: '読解' }), emptyState('読', '자료를 불러오지 못했습니다', ''));
+  if (!db.reading.length && !db.listening.length) return h('div', { class: 'page' }, pageHead({ back: '#/lib', title: '독해·청해', tate: '読解' }), emptyState('読', '자료를 불러오지 못했어요', ''));
   return h('div', { class: 'page' },
-    pageHead({ back: '#/lib', kicker: 'READING · LISTENING', title: '독해·청해', tate: '読解', lead: '11~12주차의 실전 연습입니다. 문법과 어휘가 어느 정도 쌓인 뒤에 도전하세요.' }),
+    pageHead({ back: '#/lib', kicker: 'READING · LISTENING', title: '독해·청해', tate: '読解', lead: '11~12주차의 실전 연습이에요. 문법과 어휘가 어느 정도 쌓인 뒤에 도전하세요.' }),
     h('section', { class: 'card' }, h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, '독해')),
       h('ul', { class: 'rows' }, db.reading.map(r => row(`#/reading/${r.id}`, r.id.slice(1), ruby(r.title), r.titleKo, isDone(r.day, `reading:${r.id}`))))),
     h('section', { class: 'card' }, h('div', { class: 'card__head' }, h('h2', { class: 'h2' }, '청해')),
@@ -53,7 +53,7 @@ function finishPanel(dayCtx, key, right, total, back, lessonId) {
   let completed = false;
   if (dayCtx) { store.markStep(dayCtx, key, { score: Math.round((right / total) * 100) }); completed = checkDayComplete(dayCtx); }
   return h('div', { class: 'card card--note finish-panel' },
-    h('p', null, h('b', null, `${total}문항 중 ${right}문항 정답. `), right === total ? '완벽합니다!' : '틀린 문제는 해설과 본문을 다시 확인하세요.'),
+    h('p', null, h('b', null, `${total}문항 중 ${right}문항 정답. `), right === total ? '완벽해요!' : '틀린 문제는 해설과 본문을 다시 확인하세요.'),
     h('a', { class: 'btn btn--primary', href: back }, completed ? 'Day 완료! 돌아가기' : dayCtx ? '다음 단계로' : '목록으로'));
 }
 
@@ -83,7 +83,7 @@ export function listeningView([id], query = {}) {
   const back = query.lesson ? '#/course' : dayCtx ? `#/day/${dayCtx}` : '#/reading';
   const after = h('div');
   let playing = false, plays = 0;
-  const status = h('span', { class: 'listen__status' }, '아직 듣지 않았습니다');
+  const status = h('span', { class: 'listen__status' }, '아직 듣지 않았어요');
   const script = h('div', { class: 'script', hidden: true }, l.lines.map(ln => h('div', { class: `script__line script__line--${ln.sp}` },
     h('span', { class: 'script__sp' }, ln.sp === 'N' ? '—' : ln.sp),
     h('div', null, h('p', { class: 'jp', html: ruby(ln.jp) }, speakBtn(ln.jp, { small: true })), h('p', { class: 'script__ko' }, ln.ko)))));
@@ -100,14 +100,14 @@ export function listeningView([id], query = {}) {
     }
     playing = false;
     playBtn.textContent = '▶ 다시 듣기';
-    status.textContent = `${plays}번 들었습니다`;
+    status.textContent = `${plays}번 들었어요`;
   }
   const playBtn = h('button', { class: 'btn btn--ink btn--lg', onclick: playAll }, '▶ 대화 듣기');
 
   const root = h('div', { class: 'page page--lesson' },
     pageHead({ back, kicker: `聴解 ${l.id.slice(1)} · Day ${l.day}`, title: l.title, tate: '聴解', lead: l.situation }),
     h('section', { class: 'card listen' }, h('div', { class: 'listen__big', 'aria-hidden': 'true' }, '聴'), playBtn, status,
-      h('p', { class: 'listen__tip' }, '스크립트를 보지 말고 먼저 2~3번 들어 보세요. 문제를 풀고 나서 스크립트를 보며 따라 읽으면 효과가 큽니다.')),
+      h('p', { class: 'listen__tip' }, '스크립트를 보지 말고 먼저 2~3번 들어 보세요. 문제를 풀고 나서 스크립트를 보며 따라 읽으면 효과가 커요.')),
     questionBlock(l.questions, { jp: false, onAllAnswered: right => {
       script.hidden = false; scriptBtn.textContent = '스크립트 숨기기';
       clear(after).append(finishPanel(dayCtx, `listening:${l.id}`, right, l.questions.length, back, query.lesson));
