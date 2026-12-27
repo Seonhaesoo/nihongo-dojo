@@ -640,7 +640,7 @@ d A|老张，你 为什么 每天 看 那 幅 画？|lǎo-zhāng nǐ wèi-shén-
 d B|因为 画 里 的 女人 是 我 太太。|yīn-wèi huà lǐ de nǚ-rén shì wǒ tài-tai|그림 속 여자가 제 아내라서요.
 d A|什么？画家 认识 她？|shén-me huà-jiā rèn-shi tā|네? 화가가 그분을 아나요?
 d B|画家 就 是 我，年轻 的 时候。|huà-jiā jiù shì wǒ nián-qīng de shí-hou|화가가 바로 저예요, 젊었을 때요.
-d A|那 你 怎么 做 保安？|nà nǐ zěn-me zuò bǎo-ān|그런데 왜 경비 일을 하세요?
+d A|那 你 怎么 当 保安 了？|nà nǐ zěn-me dāng bǎo-ān le|그런데 왜 경비 일을 하세요?
 d B|我 的 眼睛 不 好 了，不 能 再 画。|wǒ de yǎn-jing bù hǎo le bù néng zài huà|눈이 나빠져서 더는 그릴 수 없어요.
 d A|所以 你 想 拿回 那 幅 画？|suǒ-yǐ nǐ xiǎng ná-huí nà fú huà|그래서 그림을 되찾고 싶었나요?
 d B|不，我 只 想 每天 看见 她。|bù wǒ zhǐ xiǎng měi-tiān kàn-jiàn tā|아니요, 그저 매일 아내를 보고 싶었어요.
@@ -658,7 +658,7 @@ w 馆长|guǎn-zhǎng|관장|
 w 上周|shàng-zhōu|지난주|
 w 只有|zhǐ-yǒu|~만, 오직|
 a 4화 가짜 그림|미술관 사무실, 린 형사와 샤오리
-d A|小李，昨天 不见了 的 画 是 假 的。|xiǎo-lǐ zuó-tiān bú-jiàn-le de huà shì jiǎ de|샤오리, 어제 없어진 그림은 가짜예요.
+d A|小李，昨天 不见 的 那 幅 画 是 假 的。|xiǎo-lǐ zuó-tiān bú-jiàn de nà fú huà shì jiǎ de|샤오리, 어제 없어진 그림은 가짜예요.
 d B|假 的？那 真 的 在 哪儿？|jiǎ de nà zhēn de zài nǎ-r|가짜요? 그럼 진짜는 어디 있어요?
 d A|早就 被 拿走 了。监控 能 看 吗？|zǎo-jiù bèi ná-zǒu le jiān-kòng néng kàn ma|벌써 누가 가져갔어요. 감시 카메라를 볼 수 있어요?
 d B|可以，等 一下。奇怪，上周三 没有。|kě-yǐ děng yí-xià qí-guài shàng-zhōu-sān méi-yǒu|네, 잠깐만요. 이상하네, 지난주 수요일 것이 없어요.
@@ -708,7 +708,7 @@ d B|是 她，真的 是 她。|shì tā zhēn-de shì tā|아내예요, 정말 
 d A|还 有 一 件 事。小李 帮 你 找 了 医生。|hái yǒu yí jiàn shì xiǎo-lǐ bāng nǐ zhǎo le yī-shēng|한 가지 더요. 샤오리가 의사를 찾아 줬어요.
 d B|医生？|yī-shēng|의사요?
 d A|手术 以后，你 的 眼睛 会 好 的。|shǒu-shù yǐ-hòu nǐ de yǎn-jing huì hǎo de|수술하면 눈이 좋아질 거예요.
-d B|那 我 可以 再 画画 了？|nà wǒ kě-yǐ zài huà-huà le|그럼 다시 그림을 그릴 수 있나요?
+d B|那 我 又 可以 画画 了？|nà wǒ yòu kě-yǐ huà-huà le|그럼 다시 그림을 그릴 수 있나요?
 d A|当然！你 想 画 谁？|dāng-rán nǐ xiǎng huà shéi|그럼요! 누구를 그리고 싶어요?
 d B|我 想 画 你们。谢谢 你。|wǒ xiǎng huà nǐ-men xiè-xie nǐ|여러분을 그리고 싶어요. 고마워요.
 q 그림을 산 사람은 어떻게 했나요?|돌려줬다|다시 팔았다|숨겼다
@@ -1003,7 +1003,7 @@ s 有 话 就 说 出来。|yǒu huà jiù shuō chū-lái|할 말 있으면 말
 a 어디서 봤더라|파티, 처음 만난 듯한 두 사람
 d A|我们 是不是 见 过？|wǒ-men shì-bu-shì jiàn guo|우리 본 적 있지 않아요?
 d B|你 猜。|nǐ cāi|맞혀 봐요.
-d A|我 想 不 起来，给 我 一点儿 帮助。|wǒ xiǎng bù qǐ-lái gěi wǒ yì-diǎn-r bāng-zhù|생각이 안 나네, 힌트 좀 줘요.
+d A|我 想 不 起来，给 我 一点儿 提示。|wǒ xiǎng bù qǐ-lái gěi wǒ yì-diǎn-r tí-shì|생각이 안 나네, 힌트 좀 줘요.
 d B|三 年 前，在 医院。|sān nián qián zài yī-yuàn|삼 년 전, 병원에서요.
 d A|啊，我 想 起来 了！你 是 那个 护士！|a wǒ xiǎng qǐ-lái le nǐ shì nà-ge hù-shi|아, 생각났다! 그 간호사시군요!
 d B|你 那时候 连 站 都 站 不 起来。|nǐ nà-shí-hou lián zhàn dōu zhàn bù qǐ-lái|그때는 서지도 못하셨는데.
