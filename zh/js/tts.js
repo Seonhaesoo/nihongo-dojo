@@ -14,14 +14,15 @@ export const speakEnd = (t, rate, who) => new Promise(r => { speak(t, rate, r, w
 export function speak(t, rate, onend, who) {
   if (!synth || !t) return;
   const busy = synth.speaking || synth.pending;
-  synth.cancel();
+  stop();
   const u = new SpeechSynthesisUtterance(t.replace(/\s/g, ''));
   u.lang = 'zh-CN'; u.rate = rate ?? settings().rate;
   if (onend) u.onend = onend;
   const v = hasVoice() && voices.slice().sort((a, b) => score(b) - score(a));
   if (v) u.voice = (who === 'B' && v.filter(x => /CN|Hans/i.test(x.lang))[1]) || v[0];
   if (who) u.pitch = who === 'A' ? 1.1 : .85;
-  if (busy) setTimeout(() => synth.speak(u), 70); else synth.speak(u);
+  if (busy) wait = setTimeout(() => synth.speak(u), 70); else synth.speak(u);
 }
 export const auto = t => { if (settings().autoSpeak) speak(t); };
-export const stop = () => synth?.cancel();
+let wait = 0; // 앞 소리를 끊고 잠깐 뒤에 읽으려고 기다리는 것. 멈추면 이것도 없앤다
+export const stop = () => { clearTimeout(wait); synth?.cancel(); };

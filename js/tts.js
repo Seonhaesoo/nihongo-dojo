@@ -44,7 +44,7 @@ export function speak(text, opts = {}) {
   const clean = stripMarkup(text).replace(/[〜～]/g, '').replace(/（　）/g, '、').trim();
   if (!clean) return Promise.resolve();
   const busy = synth.speaking || synth.pending;
-  if (!opts.queue) synth.cancel();
+  if (!opts.queue) stop();
   return new Promise(resolve => {
     const u = new SpeechSynthesisUtterance(clean);
     u.lang = 'ja-JP';
@@ -53,13 +53,14 @@ export function speak(text, opts = {}) {
     u.rate = opts.rate ?? settings().ttsRate ?? 0.9;
     u.pitch = opts.pitch ?? 1;
     u.onend = u.onerror = () => resolve();
-    if (busy && !opts.queue) setTimeout(() => synth.speak(u), 70); else synth.speak(u);
+    if (busy && !opts.queue) wait = setTimeout(() => synth.speak(u), 70); else synth.speak(u);
     // 일부 브라우저는 onend를 부르지 않는 경우가 있어 안전장치를 둔다
     setTimeout(resolve, Math.max(4000, clean.length * 450));
   });
 }
 
-export function stop() { synth?.cancel(); }
+let wait = 0; // 앞 소리를 끊고 잠깐 뒤에 읽으려고 기다리는 것. 멈추면 이것도 없앤다
+export function stop() { clearTimeout(wait); synth?.cancel(); }
 
 /** 자동 재생 설정이 켜져 있을 때만 읽는다 */
 export function autoSpeak(text, opts) { if (settings().autoSpeak) return speak(text, opts); return Promise.resolve(); }
