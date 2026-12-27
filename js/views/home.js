@@ -75,5 +75,5 @@ export default function home() {
     })));
 
   if (store.getState().startDay === null && !store.settings().welcomed) setTimeout(() => { if ((location.hash || '#/') === '#/') welcome(); }, 300);
-  return h('div', { class: 'page page--home' }, h('p', { class: 'brand' }, '일본어 도장'), hero, list, where, week);
+  return h('div', { class: 'page page--home' }, h('p', { class: 'brand', style: { display: 'flex', justifyContent: 'space-between' } }, '일본어 도장', h('a', { href: 'zh/', style: { font: '600 13px/1.6 var(--font-ui)', color: 'var(--ink-3)' } }, '중국어로 →')), hero, list, where, week);
 }

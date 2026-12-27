@@ -90,3 +90,9 @@ node tools/validate.mjs      # 규격 검증
 - 앱 코드와 학습 콘텐츠: MIT
 - 획순 데이터: [KanjiVG](https://kanjivg.tagaini.net/) © Ulrich Apel, CC BY-SA 3.0 (실행 중 CDN에서 불러옵니다)
 - 서체: Klee One, Shippori Mincho B1, Zen Kaku Gothic New, Gowun Batang, IBM Plex Sans KR — SIL Open Font License (Google Fonts)
+
+
+## 중국어 도장 (`zh/`)
+
+주소는 `/zh/`. 일본어 도장의 디자인(`css/style.css`)과 복습 계산(`js/srs.js`), 공용 함수(`js/util.js`)를 같이 쓰고, 기록은 `zhongwen-dojo.v1`에 따로 저장한다.
+수업 내용은 모두 `zh/data.txt` 한 파일에 있다: `#` 단계, `##` 단원, `w` 단어, `p` 문법, `s` 문장. 병음은 글자마다 `-`로 나누고 낱말 사이는 띄운다.
