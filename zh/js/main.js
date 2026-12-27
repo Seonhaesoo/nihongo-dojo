@@ -3,6 +3,7 @@ import { h, clear, modal, confirmDialog, toast, dayNum, weekdayKo, pct } from '.
 import * as store from './store.js';
 import { loadCourse, stages, lessons, words, nextLesson, doneCount, minutes } from './course.js';
 import { lessonView, reviewView, movieView, earView, phrasesView, exRow, REVIEW } from './lesson.js';
+import { scenesView } from './scene.js';
 import { speak, stop, hasVoice } from './tts.js';
 import { byId } from './course.js';
 
@@ -68,7 +69,7 @@ function settingsView() {
     h('section', { class: 'card' }, h('h2', { class: 'h2 zset' }, '다른 기기로 옮기기'), h('p', { class: 'card__text' }, '기록은 이 기기에만 저장돼요. 파일로 내려받아 다른 기기에서 불러오세요.'), h('div', { class: 'btnrow' }, h('button', { class: 'btn btn--ghost', onclick: () => { const u = URL.createObjectURL(new Blob([store.exportData()], { type: 'application/json' })); h('a', { href: u, download: '중국어도장-기록.json' }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); } }, '내려받기'), h('button', { class: 'btn btn--ghost', onclick: () => file.click() }, '불러오기'), file)));
 }
 
-const ROUTES = [[/^\/$/, homeView, 'home'], [/^\/course$/, courseView, 'course'], [/^\/lesson\/([\w-]+)$/, lessonView, 'focus'], [/^\/review$/, reviewView, 'focus'], [/^\/words$/, wordsView, 'words'], [/^\/movie$/, movieView, 'home'], [/^\/phrases$/, phrasesView, 'home'], [/^\/ear$/, earView, 'focus'], [/^\/settings$/, settingsView, 'settings']];
+const ROUTES = [[/^\/$/, homeView, 'home'], [/^\/course$/, courseView, 'course'], [/^\/lesson\/([\w-]+)$/, lessonView, 'focus'], [/^\/review$/, reviewView, 'focus'], [/^\/words$/, wordsView, 'words'], [/^\/movie$/, movieView, 'home'], [/^\/phrases$/, phrasesView, 'home'], [/^\/scenes$/, scenesView, 'home'], [/^\/ear$/, earView, 'focus'], [/^\/settings$/, settingsView, 'settings']];
 const NAV = [['home', '#/', '今天', '오늘'], ['course', '#/course', '课程', '과정'], ['review', '#/review', '复习', '복습'], ['words', '#/words', '生词', '단어장'], ['settings', '#/settings', '设置', '설정']];
 const view = document.getElementById('view'), rail = document.getElementById('rail');
 let current;

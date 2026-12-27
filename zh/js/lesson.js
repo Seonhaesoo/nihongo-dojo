@@ -6,7 +6,8 @@ import { stages, lessons, byId, words, sentences, nextLesson, doneCount, cardsOf
 import * as store from './store.js';
 import { meaningQ, zhQ, toneQ, pinyinQ, orderQ, replyQ, runQuiz, full, sayHtml, plainZh, contour } from './quiz.js';
 import { syllables, toneOf } from './pinyin.js';
-import { speak, speakEnd, auto, canListen } from './tts.js';
+import { speak, speakEnd, auto, stop, canListen } from './tts.js';
+import { listenScreen, textScreen, aboutQuestions, lineQuestions } from './scene.js';
 import { drawWord } from './stroke.js';
 import { dayNum } from '../../js/util.js';
 
@@ -25,6 +26,7 @@ function questions(l) {
     if (first) return shuffle([...ex.filter(e => !/^\d성/.test(e.ko)).map(e => meaningQ(e, pool)), ...ex.map(toneQ)]);
     return [...shuffle(ex).map(e => meaningQ(e, pool)), ...shuffle(ex).map(e => orderQ(e) || zhQ(e, pool))];
   }
+  if (l.kind === 'scene') return lineQuestions(l);
   if (l.kind === 'talk') {
     const t = l.unit.talk, far = l.stage.units.flatMap(u => (u === l.unit ? [] : u.talk));
     return [...t.map(x => meaningQ(x, [...t, ...far], listen ? 'listen' : 'see')), ...t.slice(0, -1).map((x, i) => replyQ(x, t[i + 1], far)), ...sample(t.map(orderQ).filter(Boolean), 2)];
@@ -65,9 +67,12 @@ export function lessonView([id]) {
   const l = byId.get(id);
   if (!l) { location.hash = '#/course'; return h('div'); }
   const root = h('div', { class: 'session' });
-  const screens = l.kind === 'words' ? [() => overview(l), ...l.words.map(w => () => { auto(w.zh); return wordScreen(w); })] : l.kind === 'talk' ? [() => talkScreen(l)] : l.kind === 'points' ? l.points.map(p => () => { auto(p.ex[0].zh); return pointScreen(p); }) : [];
+  const screens = l.kind === 'words' ? [() => overview(l), ...l.words.map(w => () => { auto(w.zh); return wordScreen(w); })] : l.kind === 'talk' ? [() => talkScreen(l)] : l.kind === 'scene' ? [() => listenScreen(l), () => textScreen(l)] : l.kind === 'points' ? l.points.map(p => () => { auto(p.ex[0].zh); return pointScreen(p); }) : [];
+  let about = null; // 장면 수업에서 줄거리 문제를 푼 결과
   function show(i) {
     root._cleanup?.();
+    if (l.kind === 'scene') stop();
+    if (l.kind === 'scene' && i === 1 && !about) { runQuiz(root, aboutQuestions(l.unit), { onExit: home, onDone: r => { about = r; show(1); } }); return; }
     const go = () => (i + 1 < screens.length ? show(i + 1) : practice());
     const onKey = e => { if (e.key === 'ArrowRight') go(); if (e.key === 'ArrowLeft' && i) show(i - 1); };
     document.addEventListener('keydown', onKey); root._cleanup = () => document.removeEventListener('keydown', onKey);
@@ -75,11 +80,12 @@ export function lessonView([id]) {
       h('button', { class: 'quiz__exit', 'aria-label': '그만두기', onclick: async () => { if (await confirmDialog('여기서 그만둘까요? 이 수업은 다음에 처음부터 해요.', { okText: '그만두기', cancelText: '계속하기' })) home(); } }, '×'),
       h('div', { class: 'progress' }, h('div', { class: 'progress__fill', style: { width: `${i / (screens.length + 1) * 100}%` } })), h('span', { class: 'quiz__count' }, `보기 ${i + 1} / ${screens.length}`)),
       h('div', { class: 'quiz__body is-in' }, screens[i]()),
-      h('footer', { class: 'quiz__foot quiz__foot--split' }, h('button', { class: 'btn btn--ghost btn--lg', disabled: i === 0 || undefined, onclick: () => show(i - 1) }, '이전'), h('button', { class: 'btn btn--primary btn--lg', onclick: go }, i + 1 < screens.length ? '다음' : '문제 풀기'))));
+      h('footer', { class: 'quiz__foot quiz__foot--split' }, h('button', { class: 'btn btn--ghost btn--lg', disabled: i === 0 || undefined, onclick: () => show(i - 1) }, '이전'), h('button', { class: 'btn btn--primary btn--lg', onclick: go }, i + 1 < screens.length && l.kind !== 'scene' ? '다음' : '문제 풀기'))));
     window.scrollTo(0, 0);
   }
-  function practice() { root._cleanup?.(); runQuiz(root, questions(l), { onExit: home, onDone: end }); }
+  function practice() { root._cleanup?.(); if (l.kind === 'scene') stop(); runQuiz(root, questions(l), { onExit: home, onDone: end }); }
   function end({ right, total }) {
+    if (about) { right += about.right; total += about.total; }
     const was = store.isDone(l.id), stageDone = !was && doneCount(l.stage.lessons) + 1 === l.stage.lessons.length;
     const added = store.finish(l.id, cardsOf(l)), nx = nextLesson(), today = store.logFor(dayNum()).lessons.length, goal = store.settings().goal, ok = today >= goal;
     clear(root).append(h('div', { class: 'result' }, h('span', { class: 'stamp stamp--xl stamp--in' }, '好'), h('h1', { class: 'h1' }, stageDone ? `${l.stage.no}단계를 마쳤어요!` : '수업 하나를 마쳤어요'),
@@ -93,13 +99,13 @@ export function lessonView([id]) {
 }
 
 export function movieView() {
-  const nx = nextLesson();
-  return moviePlan({ sub: '중국어', pick: '일상 드라마나 어린이 만화', left: lessons.length - doneCount(lessons), goal: () => store.settings().goal, setGoal: v => store.set('goal', v), next: nx && `#/lesson/${nx.id}` });
+  const nx = nextLesson(), ls = lessons.filter(l => !l.stage.drama), dr = lessons.filter(l => l.stage.drama);
+  return moviePlan({ drama: dr.length ? { total: dr.length, left: dr.length - doneCount(dr) } : null, sub: '중국어', pick: '일상 드라마나 어린이 만화', left: ls.length - doneCount(ls), goal: () => store.settings().goal, setGoal: v => store.set('goal', v), next: nx && `#/lesson/${nx.id}` });
 }
 const MOVIE = PHRASES.flatMap(g => g.list);
 export const phrasesView = () => phrasePage(PHRASES, exRow);
 export function earView() {
-  const pool = lessons.filter(l => l.stage.no > 1 && store.isDone(l.id)).flatMap(l => (l.kind === 'points' ? l.points.flatMap(p => p.ex) : l.kind === 'talk' ? l.unit.talk : []));
+  const pool = lessons.filter(l => l.stage.no > 1 && store.isDone(l.id)).flatMap(l => (l.kind === 'points' ? l.points.flatMap(p => p.ex) : l.kind === 'talk' || l.kind === 'scene' ? l.unit.talk.filter(x => x.zh.length > 4) : []));
   return earTraining({ count: pool.length, listen: canListen(), start: (root, rate, done, set) => runQuiz(root, sample(set === 'movie' ? MOVIE : pool, 10).map(x => { const q = meaningQ(x, set === 'movie' ? MOVIE : pool, 'listen'); return q && { ...q, rate }; }), { onExit: home, onDone: done }) });
 }
 
