@@ -83,7 +83,7 @@ export function sentenceHangul(markup) {
       const open = !prev || /[、。？！—「（\s・]/.test(prev);
       let c = kataToHira(ch);
       if (ch === 'は' && !open && prev !== 'を' && !/^は(じめ|ず|よう|やく|っきり|い[、。？！は]|い$)/.test(s.slice(i))) c = 'わ';
-      if (ch === 'へ' && !open) c = 'え';
+      if (ch === 'へ' && !open && s[i + 1] !== 'ん') c = 'え';
       const kata = /[ァ-ヶ]/.test(ch), wasHira = /[ぁ-ん]/.test(prev);
       const after = (prev === 'は' && chars[chars.length - 1].c === 'わ') || (prev === 'へ' && chars[chars.length - 1].c === 'え') || prev === 'を' || (/[こそあど]の$/.test(s.slice(0, i)));
       chars.push({ c, b: i === 0 || c !== kataToHira(ch), sp: (i > 0 && after && /[ぁ-んァ-ヶ]/.test(ch) && ch !== 'も') || kata && wasHira && !/^[おご]$/.test(s.slice(0, i)) });
@@ -94,7 +94,7 @@ export function sentenceHangul(markup) {
     const before = src.slice(last, m.index);
     plain(before);
     if (!before && last && m.index === last) chars.push({ c: ' ', b: true }); // 한자 낱말이 바로 이어지면 띄어 준다
-    const sp = !!before && !(m[2] === 'もの' && /^[いべみりえ]$/.test(before)) && /[ぁ-ん]$/.test(before) && !/(^|[、。\s])[おご]$/.test(before) && !/[はがをにでとのもへ][おご]$/.test(before);
+    const sp = !!before && !(m[2] === 'もの' && /^[いべみりえ]$/.test(before)) && /[ぁ-ん]$/.test(before) && !/(^|[、。？！\s])[おご]$/.test(before) && !/[はがをにでとのもへ][おご]$/.test(before);
     if (!sp && /[はがをにでとのもへ][おご]$/.test(before)) chars[chars.length - 1].sp = true;
     [...kataToHira(m[2])].forEach((c, i) => chars.push({ c, b: i === 0, sp: i === 0 && sp }));
     last = m.index + m[0].length;

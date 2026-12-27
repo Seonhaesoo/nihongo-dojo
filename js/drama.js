@@ -4,7 +4,7 @@
 import { db } from './data.js';
 import { stripMarkup } from './util.js';
 
-const FILES = ['data/drama/1.txt', 'data/drama/2.txt', 'data/drama/3.txt'];
+const FILES = ['data/drama/1.txt', 'data/drama/2.txt', 'data/drama/3.txt', 'data/drama/4.txt', 'data/drama/5.txt'];
 export const drama = [];
 const reading = s => s.replace(/\{([^{}|]*)\|([^{}|]*)\}/g, '$2');
 
