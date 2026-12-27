@@ -92,6 +92,7 @@ export function sentenceHangul(markup) {
   for (const m of src.matchAll(GROUP)) {
     const before = src.slice(last, m.index);
     plain(before);
+    if (!before && last && m.index === last) chars.push({ c: ' ', b: true }); // 한자 낱말이 바로 이어지면 띄어 준다
     const sp = !!before && !(m[2] === 'もの' && /^[いべみりえ]$/.test(before)) && /[ぁ-ん]$/.test(before) && !/(^|[、。\s])[おご]$/.test(before) && !/[はがをにでとのもへ][おご]$/.test(before);
     if (!sp && /[はがをにでとのもへ][おご]$/.test(before)) chars[chars.length - 1].sp = true;
     [...kataToHira(m[2])].forEach((c, i) => chars.push({ c, b: i === 0, sp: i === 0 && sp }));

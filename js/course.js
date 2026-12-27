@@ -1,6 +1,6 @@
 // 차근차근 과정: 84일치 내용을 5~10분짜리 수업으로 잘게 나눠 한 줄로 잇는다.
 // 단계(stage) > 단원(unit) > 수업(lesson). 내용은 모두 data/의 자료를 그대로 쓴다.
-import { db, dayItems, dayMeta, daySteps, isSoundLesson, sentenceCardIds } from './data.js';
+import { db, dayItems, dayMeta, daySteps, weekDays, isSoundLesson, sentenceCardIds } from './data.js';
 import { chunk, dayNum } from './util.js';
 import * as store from './store.js';
 
@@ -107,6 +107,14 @@ export function course() {
       add(s, u, { id: `end${d}`, kind: 'end', day: d, title: '단원 마무리', sub: '배운 것 섞어 풀기' });
     }
   });
+  // 단계마다 끝에 확인 문제를 하나씩
+  const all = [];
+  for (const s of stages) {
+    const u = { title: `${s.no}단계 확인`, lessons: [] };
+    const l = { id: `stage${s.no}`, kind: 'stage', day: s.lessons[s.lessons.length - 1].day, title: `${s.no}단계 확인`, sub: '이 단계에서 배운 것 20문제', stage: s, unit: u };
+    s.units.push(u); u.lessons.push(l); s.lessons.push(l); all.push(...s.lessons);
+  }
+  lessons.length = 0; lessons.push(...all); lessons.forEach((l, i) => { l.no = i + 1; });
   built = { stages, lessons, byId: new Map(lessons.map(l => [l.id, l])) };
   return built;
 }
@@ -154,6 +162,11 @@ function syncDay(day) {
   if (own.some(l => !mine().done[l.id] || mine().done[l.id].skip)) return;
   daySteps(day).forEach(s => { if (!store.isStepDone(day, s.key)) store.markStep(day, s.key); });
   store.completeDay(day);
+  // 한 주를 다 마쳤으면 84일 과정의 '주간 정리' 날도 채운다
+  for (const d of db.curriculum.days) {
+    if (d.kind !== 'review' || store.isDayDone(d.day) || course().lessons.some(l => l.day === d.day)) continue;
+    if (weekDays(d.week).every(n => n === d.day || store.isDayDone(n))) { store.markStep(d.day, 'test'); store.completeDay(d.day); }
+  }
 }
 /** 이 수업부터 시작: 앞의 수업은 아는 것으로 친다 (복습 카드는 만들지 않는다) */
 export function startFrom(l) {
@@ -166,4 +179,4 @@ export function undoSkip() {
   store.save(); return n;
 }
 export const hasSkip = () => Object.values(mine().done).some(d => d.skip);
-export const minutes = l => ({ items: l.type === 'kanji' ? 5 : 6, points: 6, gquiz: 4, mix: 4, link: 8, end: 5 }[l.kind] || 5);
+export const minutes = l => ({ items: l.type === 'kanji' ? 5 : 6, points: 6, gquiz: 4, mix: 4, link: 8, end: 5, stage: 8 }[l.kind] || 5);

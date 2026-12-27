@@ -36,7 +36,7 @@ export default function home() {
   const allDone = !needReview && !rest.length;
   const main = needReview ? { href: '#/quick', kicker: '먼저 할 것', title: `어제까지 배운 것 ${Math.min(due, REVIEW_SIZE)}개 복습`, sub: '고르는 문제예요. 5분이면 끝나요.', cta: '복습 시작' }
     : nx ? { href: `#/lesson/${nx.id}`, kicker: `${nx.stage.no}단계 · ${nx.unit.title}`, title: nx.title, sub: nx.sub, cta: allDone ? '하나 더 하기' : did.length ? '다음 수업 시작' : '오늘 수업 시작', aside: `약 ${minutes(nx)}분` }
-      : { href: '#/course', kicker: '모두 마쳤어요', title: `수업 ${lessons.length}개를 다 했어요`, sub: '복습은 계속 나와요. N5 모의고사도 풀어 보세요.', cta: '과정 보기' };
+      : { href: '#/day/82', kicker: '모두 마쳤어요', title: `수업 ${lessons.length}개를 다 했어요`, sub: '이제 JLPT N5 모의고사를 풀어 보세요.', cta: '모의고사 풀기' };
 
   const hero = h('section', { class: 'now card card--ink' },
     h('p', { class: 'kicker kicker--light' }, main.kicker),

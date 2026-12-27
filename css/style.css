@@ -558,6 +558,7 @@ a.step[href]:hover { border-color: var(--ink); transform: translateX(3px); }
 .welcome__voice { font-size: 13px; color: var(--ink-2); min-height: 1.4em; }
 
 /* ───────── 차근차근 과정 ───────── */
+.page .jp, .quiz .jp { word-break: normal; overflow-wrap: break-word; line-break: strict; }
 .page, .quiz { word-break: keep-all; overflow-wrap: anywhere; }
 .rail__ko { font-size: 14px; font-weight: 700; } .rail__ja { font-size: 11px; opacity: .6; order: 2; }
 .brand { font: 700 17px/1 var(--font-serif); }

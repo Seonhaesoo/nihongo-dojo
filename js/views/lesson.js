@@ -8,6 +8,7 @@ import { detailFor, speechOf } from '../cards.js';
 import { autoSpeak, canListen } from '../tts.js';
 import { runQuiz, kanaQuestion, vocabQuestion, kanjiQuestion, grammarQuestion, questionFor, conjQuestion, sentenceQuestion, readWordQuestion } from '../quiz.js';
 import { wordHangul } from '../hangul.js';
+import { EASY } from '../easy.js';
 import { GRADE } from '../srs.js';
 import { conjugate, VERB_FORMS, ADJ_FORMS } from '../conjugate.js';
 
@@ -77,6 +78,15 @@ function endQuestions(l) {
   return shuffle(qs.filter(Boolean));
 }
 
+function stageQuestions(l) {
+  const ls = l.stage.lessons;
+  const items = ls.filter(x => x.kind === 'items').flatMap(x => x.ids).map(id => db.items.get(id));
+  const gs = [...new Set(ls.filter(x => x.kind === 'gquiz').map(x => x.g))].map(id => db.items.get(id)).filter(g => !isSoundLesson(g));
+  const pool = gs.flatMap(lessonExamples);
+  const ex = sample(pool, 6).map(e => sentenceQuestion(e, pool));
+  return shuffle([...sample(items, 20 - ex.length).map(x => questionFor(x, { vocab: ['j2k', 'k2j', 'listen'] })), ...ex].filter(Boolean));
+}
+
 // ───────── 보여 주는 화면 ─────────
 /** 긴 설명은 앞의 두 문장만 보이고 나머지는 접는다 */
 function shortExplain(text) {
@@ -88,7 +98,8 @@ function shortExplain(text) {
 }
 function pointScreen(g, i) {
   const pt = g.points[i];
-  const [first, rest] = shortExplain(plain(pt.explain));
+  const easy = EASY[`${g.id}#${i}`];
+  const [first, rest] = easy ? [easy, plain(pt.explain)] : shortExplain(plain(pt.explain));
   return h('article', { class: 'lesson-point' },
     h('div', { class: 'lesson-point__head' }, h('p', { class: 'pattern jp', html: ruby(plain(pt.pattern)) }), h('p', { class: 'lesson-point__mean' }, plain(pt.meaning))),
     h('p', { class: 'point__explain', html: rich(first) }),
@@ -121,6 +132,7 @@ export function lessonView([id]) {
   else if (l.kind === 'points') { screens = l.points.map(i => () => pointScreen(g, i)); questions = () => pointQuestions(l); }
   else if (l.kind === 'gquiz') questions = () => shuffle(g.quiz.map(q => ({ ...grammarQuestion(q, g), tag: null })));
   else if (l.kind === 'mix') questions = () => mixQuestions(l);
+  else if (l.kind === 'stage') questions = () => stageQuestions(l);
   else questions = () => endQuestions(l);
 
   function show(i) {
