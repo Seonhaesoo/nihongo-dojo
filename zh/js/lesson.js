@@ -2,9 +2,10 @@
 import { h, clear, rich, shuffle, sample, confirmDialog } from '../../js/util.js';
 import { stages, byId, words, sentences, nextLesson, doneCount, cardsOf, knownWords, knownSentences } from './course.js';
 import * as store from './store.js';
-import { meaningQ, zhQ, toneQ, pinyinQ, orderQ, runQuiz, full, sayHtml, plainZh, contour } from './quiz.js';
+import { meaningQ, zhQ, toneQ, pinyinQ, orderQ, replyQ, runQuiz, full, sayHtml, plainZh, contour } from './quiz.js';
 import { syllables, toneOf } from './pinyin.js';
-import { speak, auto, canListen } from './tts.js';
+import { speak, speakEnd, auto, canListen } from './tts.js';
+import { drawWord } from './stroke.js';
 import { dayNum } from '../../js/util.js';
 
 const btnSpeak = (t, small) => h('button', { class: `speak${small ? ' speak--sm' : ''}`, 'aria-label': '듣기', onclick: () => speak(t) }, h('span', { 'aria-hidden': 'true' }, '🔊'));
@@ -22,6 +23,10 @@ function questions(l) {
     if (first) return shuffle([...ex.filter(e => !/^\d성/.test(e.ko)).map(e => meaningQ(e, pool)), ...ex.map(toneQ)]);
     return [...shuffle(ex).map(e => meaningQ(e, pool)), ...shuffle(ex).map(e => orderQ(e) || zhQ(e, pool))];
   }
+  if (l.kind === 'talk') {
+    const t = l.unit.talk, far = l.stage.units.flatMap(u => (u === l.unit ? [] : u.talk));
+    return [...t.map(x => meaningQ(x, [...t, ...far], listen ? 'listen' : 'see')), ...t.slice(0, -1).map((x, i) => replyQ(x, t[i + 1], far)), ...sample(t.map(orderQ).filter(Boolean), 2)];
+  }
   const ws = l.kind === 'end' ? l.unit.words : l.stage.words, ss = l.kind === 'end' ? l.unit.points.flatMap(p => p.ex) : l.stage.sents;
   const pool = knownWords(l), spool = knownSentences(l);
   if (first) return shuffle([...sample(ws, l.kind === 'end' ? 4 : 7), ...(ws.length ? [] : ss)].map(toneQ).concat(sample(ws, l.kind === 'end' ? 4 : 7).map(w => pinyinQ(w, l.stage.words)), sample(ws, l.kind === 'end' ? 3 : 6).map(w => meaningQ(w, pool.length > 8 ? pool : l.stage.words, listen ? 'listen' : 'see'))));
@@ -35,10 +40,21 @@ function wordScreen(w) {
   return h('article', { class: 'wcard' }, h('div', { html: full(w, 'word--hero') }), h('div', { class: 'wcard__say', html: sayHtml(w.py) }),
     h('p', { class: 'wcard__ko' }, w.ko), h('div', { class: 'btnrow btnrow--mid' }, h('button', { class: 'btn btn--ghost', onclick: () => speak(w.zh) }, '🔊 듣기'), h('button', { class: 'btn btn--ghost', onclick: () => speak(w.zh, .5) }, '천천히')),
     h('ul', { class: 'tones' }, syllables(w.py).map(s => h('li', { html: `${contour(toneOf(s)) || '<span class="contour contour--dot">·</span>'}<small>${TONE[toneOf(s)]}</small>` }))),
-    w.tip ? h('p', { class: 'notice' }, w.tip) : null);
+    w.tip ? h('p', { class: 'notice' }, w.tip) : null, strokes(w));
 }
 const pointScreen = p => h('article', { class: 'lesson-point' }, h('div', { class: 'lesson-point__head' }, h('p', { class: 'pattern zh' }, p.pattern), h('p', { class: 'lesson-point__mean' }, p.mean)),
   h('p', { class: 'point__explain', html: rich(p.text) }), h('div', { class: 'examples' }, p.ex.map(exRow)));
+function talkScreen(l) {
+  const t = l.unit.talk;
+  let run = 0;
+  const all = async () => { const me = ++run; for (const x of t) { if (me !== run || !el.isConnected) return; rows.get(x).classList.add('is-on'); await speakEnd(x.zh); rows.get(x).classList.remove('is-on'); } };
+  const rows = new Map(t.map(x => [x, h('li', { class: `talk talk--${x.who}` }, h('button', { class: 'talk__b', onclick: () => { run++; speak(x.zh); } }, h('div', { html: full(x, 'word--line') + sayHtml(x.py) }), h('span', { class: 'talk__ko' }, x.ko)))]));
+  const el = h('article', { class: 'peek' }, h('p', { class: 'kicker' }, `${l.stage.no}단계 · ${l.unit.title}`), h('h1', { class: 'h1' }, '짧은 대화'), h('p', { class: 'lead' }, '먼저 전체를 듣고, 한 줄씩 눌러 따라 말해 보세요.'),
+    h('button', { class: 'btn btn--ghost btn--block', onclick: all }, '🔊 전체 듣기'), h('ul', { class: 'talks' }, [...rows.values()]));
+  return el;
+}
+/** 한자 쓰는 순서: 펼칠 때 그림 자료를 받는다 */
+const strokes = w => h('details', { class: 'fold', ontoggle: e => { const box = e.target.querySelector('.hz'); if (e.target.open && !box.childElementCount) drawWord(box, w.zh); } }, h('summary', null, '쓰는 순서 보기'), h('div', { class: 'hz' }));
 const overview = l => h('article', { class: 'peek' }, h('p', { class: 'kicker' }, `${l.stage.no}단계 · ${l.unit.title}`), h('h1', { class: 'h1' }, l.title), h('p', { class: 'lead' }, l.stage.no === 1 ? '소리에만 집중하세요. 글자는 안 외워도 돼요.' : '듣고 소리 내어 따라 말해 보세요.'),
   h('ul', { class: 'plist' }, l.words.map(w => h('li', null, h('div', { html: full(w, 'word--line') + sayHtml(w.py) }), h('b', null, w.ko), btnSpeak(w.zh, true)))));
 
@@ -47,7 +63,7 @@ export function lessonView([id]) {
   const l = byId.get(id);
   if (!l) { location.hash = '#/course'; return h('div'); }
   const root = h('div', { class: 'session' });
-  const screens = l.kind === 'words' ? [() => overview(l), ...l.words.map(w => () => { auto(w.zh); return wordScreen(w); })] : l.kind === 'points' ? l.points.map(p => () => { auto(p.ex[0].zh); return pointScreen(p); }) : [];
+  const screens = l.kind === 'words' ? [() => overview(l), ...l.words.map(w => () => { auto(w.zh); return wordScreen(w); })] : l.kind === 'talk' ? [() => talkScreen(l)] : l.kind === 'points' ? l.points.map(p => () => { auto(p.ex[0].zh); return pointScreen(p); }) : [];
   function show(i) {
     root._cleanup?.();
     const go = () => (i + 1 < screens.length ? show(i + 1) : practice());

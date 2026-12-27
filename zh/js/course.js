@@ -9,13 +9,14 @@ export async function loadCourse() {
   if (!res.ok) throw new Error('수업 자료를 받지 못했어요. 인터넷을 확인해 주세요.');
   let stage, unit, point;
   for (const line of (await res.text()).split(/\r?\n/)) {
-    const m = /^(##|#|w|p|s) (.*)$/.exec(line);
+    const m = /^(##|#|w|p|s|d) (.*)$/.exec(line);
     if (!m) continue;
     const a = m[2].split('|');
     if (m[1] === '#') { stage = { no: stages.length + 1, title: a[0], goal: a[1], icon: a[2], units: [], lessons: [] }; stages.push(stage); }
-    else if (m[1] === '##') { unit = { title: a[0], blocks: [], words: [], points: [] }; stage.units.push(unit); point = null; }
+    else if (m[1] === '##') { unit = { title: a[0], blocks: [], words: [], points: [], talk: [] }; stage.units.push(unit); point = null; }
     else if (m[1] === 'w') { const w = { id: a[0], zh: a[0], py: a[1], ko: a[2], tip: a[3], stage: stage.no }; if (!words.has(w.id)) words.set(w.id, w); unit.words.push(w); if (unit.blocks.at(-1) !== 'w') unit.blocks.push('w'); }
     else if (m[1] === 'p') { point = { pattern: a[0], mean: a[1], text: a[2], ex: [] }; unit.points.push(point); if (unit.blocks.at(-1) !== 'p') unit.blocks.push('p'); }
+    else if (m[1] === 'd') unit.talk.push({ id: `d:${a[1]}`, who: a[0], zh: a[1], py: a[2], ko: a[3], stage: stage.no });
     else { const s = { id: `s:${a[0]}`, zh: a[0], py: a[1], ko: a[2], stage: stage.no }; sentences.set(s.id, s); point.ex.push(s); }
   }
   for (const s of stages) {
@@ -28,6 +29,7 @@ export async function loadCourse() {
         } else if (s.no === 1) add('p', { kind: 'points', points: u.points, title: `${u.title} 알기`, sub: '듣고 따라 하기' });
         else u.points.forEach((p, i) => add(`p${i + 1}`, { kind: 'points', points: [p], title: p.pattern, sub: p.mean }));
       }
+      if (u.talk.length) add('d', { kind: 'talk', title: '짧은 대화', sub: u.talk[0].ko });
       add('e', { kind: 'end', title: s.no === 1 ? '소리 확인' : '말해 보기', sub: s.no === 1 ? '듣고 고르기' : '배운 말로 문장 만들기' });
     });
     const u = { title: `${s.no}단계 확인`, words: [], points: [], lessons: [] };
@@ -40,7 +42,7 @@ export async function loadCourse() {
 }
 export const nextLesson = () => lessons.find(l => !store.isDone(l.id));
 export const doneCount = ls => ls.filter(l => store.isDone(l.id)).length;
-export const minutes = l => ({ words: 6, points: 5, end: 5, stage: 8 }[l.kind]);
+export const minutes = l => ({ words: 6, points: 5, talk: 4, end: 5, stage: 8 }[l.kind]);
 /** 이 수업을 마치면 복습에 들어갈 것 */
 export const cardsOf = l => (l.kind === 'words' ? l.words.map(w => w.id) : l.kind === 'points' && l.stage.no > 1 ? l.points.flatMap(p => p.ex.slice(0, 2)).map(s => s.id) : []);
 /** 이 수업까지 나온 단어 */

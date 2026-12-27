@@ -49,6 +49,12 @@ export function pinyinQ(x, pool) {
   return { label: listen ? '들리는 소리를 고르세요' : '어떻게 읽을까요?', prompt: listen ? EAR : zhHtml(x.zh) + `<span class="quiz__sub">${esc(x.ko)}</span>`, play: listen ? x.zh : null, reveal: zhHtml(x.zh) + `<span class="quiz__sub">${esc(x.ko)}</span>`, speak: x.zh, after: answer(x), two: true,
     choices: mix(pinyinHtml(x.py) + sayHtml(x.py), ws.map(p => pinyinHtml(p.py) + sayHtml(p.py))) };
 }
+/** 이 말에 어떻게 대답할까요? */
+export function replyQ(line, reply, pool) {
+  const ws = others(pool.filter(p => p !== line), reply, p => p.zh, 2);
+  if (ws.length < 2) return null;
+  return { label: '뭐라고 대답할까요?', prompt: full(line) + sayHtml(line.py) + `<span class="quiz__sub">${esc(line.ko)}</span>`, speak: reply.zh, after: answer(reply), choices: mix(full(reply), ws.map(p => full(p))) };
+}
 /** 낱말을 순서대로 놓기 */
 export function orderQ(s) {
   const zh = s.zh.split(' ').flatMap(t => t.split(/(?<=[，。？！])/)).map(t => t.replace(/[，。？！]/g, '')).filter(Boolean), py = s.py.split(' ');

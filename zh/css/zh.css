@@ -25,3 +25,10 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .brand--row { display: flex; justify-content: space-between; } .brand--row a { font: 600 13px/1.6 var(--font-ui); color: var(--ink-3); }
 .zsearch { width: 100%; padding: 13px 14px; border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--card); font-size: 16px; }
 .zset { margin-bottom: 12px; } .seg { flex-wrap: wrap; }
+.wcard .fold { width: 100%; }
+.hz { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding-top: 10px; } .hz__cell { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.hz__svg { width: 128px; height: 128px; border: 1px solid var(--line); background: var(--card); } .hz__ghost { fill: var(--paper-3); } .hz__ink { fill: none; stroke: var(--ink); stroke-width: 200; stroke-linecap: round; stroke-linejoin: round; }
+.talks { display: grid; gap: 10px; margin-top: 16px; } .talk { display: flex; } .talk--B { justify-content: flex-end; }
+.talk__b { max-width: 88%; text-align: left; padding: 10px 14px; border: 1px solid var(--line); border-radius: 4px 14px 14px 14px; background: var(--card); } .talk--B .talk__b { border-radius: 14px 4px 14px 14px; background: var(--paper-2); }
+.talk__ko { font-size: 14px; color: var(--ink-2); } .talk.is-on .talk__b { border-color: var(--shu); }
+.quiz__prompt .quiz__sub { display: block; } .choice .word { align-items: flex-start; }
