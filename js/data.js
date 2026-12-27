@@ -35,6 +35,7 @@ function register(type, list) {
 }
 
 export async function loadAll() {
+  const more = import('./drama.js').then(m => m.loadDrama());
   const FILES = await getJson(INDEX);
   if (!FILES) throw new Error('data/index.json을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.');
   const many = async urls => (await Promise.all(urls.map(getJson))).filter(Boolean).flat();
@@ -51,6 +52,7 @@ export async function loadAll() {
   register('listening', listening || []);
   db.grammar.sort((a, b) => a.day - b.day || a.id.localeCompare(b.id));
   for (const b of db.byDay.values()) b.vocab.sort((x, y) => (x.id[0] === 's') - (y.id[0] === 's'));
+  await more;
   return db;
 }
 

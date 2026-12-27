@@ -55,7 +55,7 @@ function convert(chars) {
     if (!b && 'あいうえお'.includes(c) && isSyl(prev) && code(prev) % 28 === 0) {
       const v = vowel(prev), pc = chars[i - 1]?.c, nx = chars[i + 1]?.c || '';
       const long = (c === 'う' && 'ㅗㅛㅜㅠㅡ'.includes(v) && !'をず'.includes(pc)) || (c === 'お' && v === 'ㅗ' && !'をのもぞ'.includes(pc))
-        || (c === 'い' && 'ㅣㅔㅖ'.includes(v) && !('てでに'.includes(pc) && nx && 'まるたなく'.includes(nx))) || (c === 'え' && v === 'ㅔ' && pc !== 'へ') || (c === 'あ' && 'ㅏㅑ'.includes(v) && !(nx && 'りるっいげなまし'.includes(nx)));
+        || (c === 'い' && 'ㅣㅔㅖ'.includes(v) && !('てでに'.includes(pc) && nx && 'まるたなくい'.includes(nx))) || (c === 'え' && v === 'ㅔ' && pc !== 'へ') || (c === 'あ' && 'ㅏㅑ'.includes(v) && !(nx && 'りるっいげなまし'.includes(nx)));
       if (long) { out.push('-'); i++; continue; }
     }
     const hit = at(i);
@@ -66,6 +66,7 @@ function convert(chars) {
 
 /** 단어 하나 */
 export function wordHangul(v) {
+  if (v.say) return sentenceHangul(v.say); // 드라마 단계의 낱말은 표시가 든 원문을 갖고 있다
   const s = kataToHira(v.kana);
   const verb = /^동사/.test(v.pos || '') && s.endsWith('う');
   return convert([...s].map((c, i) => ({ c, b: verb && i === s.length - 1 })));
@@ -79,9 +80,9 @@ export function sentenceHangul(markup) {
   const plain = s => {
     [...s].forEach((ch, i) => {
       const prev = i ? s[i - 1] : chars.length ? '漢' : '';
-      const open = !prev || /[、。—「（\s・]/.test(prev);
+      const open = !prev || /[、。？！—「（\s・]/.test(prev);
       let c = kataToHira(ch);
-      if (ch === 'は' && !open && prev !== 'を' && s.slice(i, i + 3) !== 'はじめ') c = 'わ';
+      if (ch === 'は' && !open && prev !== 'を' && !/^は(じめ|ず|よう|やく|っきり|い[、。？！は]|い$)/.test(s.slice(i))) c = 'わ';
       if (ch === 'へ' && !open) c = 'え';
       const kata = /[ァ-ヶ]/.test(ch), wasHira = /[ぁ-ん]/.test(prev);
       const after = (prev === 'は' && chars[chars.length - 1].c === 'わ') || (prev === 'へ' && chars[chars.length - 1].c === 'え') || prev === 'を' || (/[こそあど]の$/.test(s.slice(0, i)));

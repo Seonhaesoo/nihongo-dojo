@@ -1,4 +1,4 @@
-// 과정 전체 보기: 11단계를 위에서 아래로. 지금 할 단계만 펼쳐 둔다.
+// 과정 전체 보기: 단계를 위에서 아래로. 지금 할 단계만 펼쳐 둔다.
 import { h, confirmDialog, toast, pct } from '../util.js';
 import { course, isDone, nextLesson, doneCount, startFrom, hasSkip, undoSkip } from '../course.js';
 import { pageHead, stamp } from '../ui.js';

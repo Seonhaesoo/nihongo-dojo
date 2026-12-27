@@ -6,6 +6,7 @@ import { stop as stopSpeech } from './tts.js';
 
 import home from './views/home.js';
 import courseView from './views/course.js';
+import { scenesView } from './views/scene.js';
 import { lessonView, quickReview, movieView, earView, phrasesView } from './views/lesson.js';
 import plan from './views/plan.js';
 import day from './views/day.js';
@@ -28,6 +29,7 @@ const ROUTES = [
   [/^\/lesson\/([\w-]+)$/, lessonView, 'focus'],
   [/^\/quick$/, quickReview, 'focus'],
   [/^\/movie$/, movieView, 'home'],
+  [/^\/scenes$/, scenesView, 'home'],
   [/^\/phrases$/, phrasesView, 'home'],
   [/^\/ear$/, earView, 'focus'],
   [/^\/plan$/, plan, 'plan'],

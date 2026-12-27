@@ -3,6 +3,7 @@
 import { db, dayItems, dayMeta, daySteps, weekDays, isSoundLesson, sentenceCardIds } from './data.js';
 import { chunk, dayNum } from './util.js';
 import * as store from './store.js';
+import { drama } from './drama.js';
 
 const NUM = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
 const PARTS = [
@@ -107,6 +108,17 @@ export function course() {
       add(s, u, { id: `end${d}`, kind: 'end', day: d, title: '단원 마무리', sub: '배운 것 섞어 풀기' });
     }
   });
+  // 기초 다음 단계: 날짜(day)가 없는 수업들
+  for (const d of drama) {
+    const s = stage(d.title, d.goal, d.icon);
+    s.drama = true;
+    for (const x of d.units) {
+      const u = unit(s, x.title);
+      add(s, u, { id: `${x.id}-w`, kind: 'items', type: 'vocab', ids: x.words.map(w => w.id), title: x.points.length ? '단어' : '미리 볼 단어', sub: x.words.slice(0, 4).map(w => w.ko.split(/[,(]/)[0].trim()).join(' · ') });
+      if (x.points.length) add(s, u, { id: `${x.id}-p`, kind: 'points', g: x.id, points: x.points.map((_, i) => i), title: '드라마 말투', sub: x.points.map(p => p.meaning).join(' · ') });
+      add(s, u, { id: x.scene.id, kind: 'scene', scene: x.scene, title: x.points.length ? '장면 듣기' : '글자 없이 듣기', sub: x.scene.title });
+    }
+  }
   // 단계마다 끝에 확인 문제를 하나씩
   const all = [];
   for (const s of stages) {
@@ -115,7 +127,7 @@ export function course() {
     s.units.push(u); u.lessons.push(l); s.lessons.push(l); all.push(...s.lessons);
   }
   lessons.length = 0; lessons.push(...all); lessons.forEach((l, i) => { l.no = i + 1; });
-  built = { stages, lessons, byId: new Map(lessons.map(l => [l.id, l])) };
+  built = { stages, lessons, basics: lessons.filter(l => !l.stage.drama), byId: new Map(lessons.map(l => [l.id, l])) };
   return built;
 }
 
@@ -129,9 +141,9 @@ export function plain(s) {
 
 const mine = () => (store.getState().course ||= { done: {} });
 export function isDone(l) {
-  if (mine().done[l.id] || store.isDayDone(l.day)) return true;
+  if (mine().done[l.id] || (l.day && store.isDayDone(l.day))) return true;
   if (l.kind === 'items') return l.ids.every(id => store.hasCard(id)); // 예전 방식으로 이미 배운 것
-  if (l.kind === 'points' || l.kind === 'gquiz') return !!store.getState().lessons?.[l.g];
+  if (l.day && (l.kind === 'points' || l.kind === 'gquiz')) return !!store.getState().lessons?.[l.g];
   if (l.kind === 'link') return store.isStepDone(l.day, l.step);
   return false;
 }
@@ -157,7 +169,7 @@ export function finishLesson(l) {
   return added;
 }
 function syncDay(day) {
-  if (store.isDayDone(day)) return;
+  if (!day || store.isDayDone(day)) return;
   const own = course().lessons.filter(l => l.day === day);
   if (own.some(l => !mine().done[l.id] || mine().done[l.id].skip)) return;
   daySteps(day).forEach(s => { if (!store.isStepDone(day, s.key)) store.markStep(day, s.key); });
@@ -179,4 +191,4 @@ export function undoSkip() {
   store.save(); return n;
 }
 export const hasSkip = () => Object.values(mine().done).some(d => d.skip);
-export const minutes = l => ({ items: l.type === 'kanji' ? 5 : 6, points: 6, gquiz: 4, mix: 4, link: 8, end: 5, stage: 8 }[l.kind] || 5);
+export const minutes = l => ({ items: l.type === 'kanji' ? 5 : 6, points: 6, gquiz: 4, mix: 4, link: 8, end: 5, stage: 8, scene: 10 }[l.kind] || 5);

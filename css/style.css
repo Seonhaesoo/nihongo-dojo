@@ -592,3 +592,11 @@ li:last-child > .path__row { border-bottom: 0; }
 /* ───────── 자막 없이 보기까지 ───────── */
 .mv { display: grid; gap: 14px; } .mv__step { display: grid; grid-template-columns: 62px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); } .mv__when { color: var(--shu); font: 700 15px/1.6 var(--font-serif); }
 .mv__step ul { margin-top: 6px; display: grid; gap: 4px; font-size: 15px; color: var(--ink-2); word-break: keep-all; }
+
+/* ───────── 긴 대화 듣기 ───────── */
+.scene { margin-top: 16px; } .scene__bar { display: grid; gap: 10px; position: sticky; top: 0; z-index: 2; padding: 8px 0; background: var(--paper); }
+.talks { display: grid; gap: 10px; margin-top: 12px; list-style: none; padding: 0; } .talk { display: flex; } .talk--B { justify-content: flex-end; }
+.talk__b { max-width: 88%; text-align: left; padding: 10px 14px; border: 1px solid var(--line); border-radius: 4px 14px 14px 14px; background: var(--card); color: var(--ink); } .talk--B .talk__b { border-radius: 14px 4px 14px 14px; background: var(--paper-2); }
+.talk__jp { display: block; font-size: 19px; line-height: 1.9; } .talk__ko { display: block; font-size: 14px; color: var(--ink-2); word-break: keep-all; } .talk.is-on .talk__b { border-color: var(--shu); box-shadow: 0 0 0 1px var(--shu); }
+.talk__dots { font-size: 10px; letter-spacing: 3px; color: var(--ink-3); } .talk.is-on .talk__dots { color: var(--shu); } .scene--ear .talks { gap: 6px; } .scene--ear .talk__b { padding: 4px 14px; }
+.scene__list { display: flex; flex-wrap: wrap; gap: 8px; } .scene__list .seg__btn { border: 1px solid var(--line); } .scene__opt { display: inline-flex; gap: 6px; align-items: center; margin-top: 8px; font-size: 15px; }

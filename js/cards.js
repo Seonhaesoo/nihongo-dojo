@@ -65,7 +65,7 @@ export function vocabDetail(v, { withSrs = false } = {}) {
       h('p', { class: 'detail__kana jp' }, hasKanji(v.jp) ? v.kana : ''),
       h('h2', { class: 'detail__jp jp' }, v.jp),
       sayLine(wordHangul(v)),
-      h('div', { class: 'detail__meta' }, speakBtn(v.kana), h('span', { class: 'chip' }, v.pos), v.set ? h('span', { class: 'chip chip--soft' }, v.set) : null, h('span', { class: 'chip chip--soft' }, `Day ${v.day}`))),
+      h('div', { class: 'detail__meta' }, speakBtn(v.kana), h('span', { class: 'chip' }, v.pos), v.set ? h('span', { class: 'chip chip--soft' }, v.set) : null, v.day ? h('span', { class: 'chip chip--soft' }, `Day ${v.day}`) : null)),
     h('p', { class: 'detail__meaning' }, v.ko),
     masu ? h('p', { class: 'detail__masu jp' }, h('span', { class: 'kicker' }, 'ます형 '), h('span', { html: hasKanji(masu.jp) ? `<ruby>${esc(masu.jp)}<rt>${esc(masu.kana)}</rt></ruby>` : esc(masu.jp) })) : null,
     v.cog ? h('p', { class: 'callout callout--cog' }, h('b', null, '한자어 '), v.cog, h('small', null, ' — 한국 한자음과 비교해 보세요')) : null,

@@ -19,11 +19,11 @@ export function moviePlan(o) {
         o.left ? h('p', { class: 'card__foot' }, `남은 수업 ${o.left}개. 이대로면 `, h('b', null, md(endDate(o.left, goal))), '에 기초가 끝나요.', fast ? '' : ` 석 달 안에 끝내려면 하루 ${months}개예요.`) : h('p', { class: 'card__foot' }, '기초 수업을 모두 마쳤어요.')),
       h('ol', { class: 'mv' },
         step('1~3달', '기초를 끝내요', '날마다 수업과 복습을 해요. 빠뜨리지 않는 게 가장 중요해요.', '귀 훈련을 하루 한 번, 10문제씩 해요.'),
-        step('4달', '짧은 걸로 귀를 열어요', `${o.pick}처럼 말이 쉽고 짧은 것을 골라요.`, `한국어 자막으로 한 번, ${o.sub} 자막으로 한 번 봐요.`),
+        step('4달', '짧은 걸로 귀를 열어요', o.drama ? `드라마 말투와 긴 대화 수업 ${o.drama.total}개를 해요.${o.drama.left && !o.left ? ` ${o.drama.left}개 남았어요.` : ''}` : null, `${o.pick}처럼 말이 쉽고 짧은 것을 골라요.`, `한국어 자막으로 한 번, ${o.sub} 자막으로 한 번 봐요.`),
         step('5달', '같은 편을 되풀이해요', '한 편을 정해 세 번 넘게 봐요. 마지막에는 자막을 꺼요.', '들리지 않은 말은 하루 열 개만 적어 외워요.'),
         step('6달', '자막을 끄고 봐요', '줄거리를 아는 작품부터 자막 없이 봐요.', '반쯤 들리면 잘하고 있는 거예요.')),
       h('p', { class: 'notice' }, '일본어와 중국어를 같이 하면 시간이 배로 들어요. 한국 사람은 어순이 같은 일본어가 더 빨라요. 하나를 먼저 끝내는 걸 권해요.'),
-      h('div', { class: 'btnrow' }, o.next ? h('a', { class: 'btn btn--primary btn--lg', href: o.next }, '이어서 공부하기') : null, h('a', { class: 'btn btn--ghost btn--lg', href: '#/ear' }, '🔊 귀 훈련'), h('a', { class: 'btn btn--ghost btn--lg', href: '#/phrases' }, '자주 듣는 말')));
+      h('div', { class: 'btnrow' }, o.next ? h('a', { class: 'btn btn--primary btn--lg', href: o.next }, '이어서 공부하기') : null, h('a', { class: 'btn btn--ghost btn--lg', href: '#/ear' }, '🔊 귀 훈련'), o.drama ? h('a', { class: 'btn btn--ghost btn--lg', href: '#/scenes' }, '틀어 놓고 듣기') : null, h('a', { class: 'btn btn--ghost btn--lg', href: '#/phrases' }, '자주 듣는 말')));
   }
   draw();
   return root;

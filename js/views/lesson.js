@@ -5,12 +5,13 @@ import * as store from '../store.js';
 import { course, plain, finishLesson, nextLesson, lessonsToday, isDone, doneCount } from '../course.js';
 import { exampleBlock, speakBtn, stamp } from '../ui.js';
 import { detailFor, speechOf } from '../cards.js';
-import { autoSpeak, canListen } from '../tts.js';
+import { autoSpeak, canListen, stop } from '../tts.js';
 import { runQuiz, kanaQuestion, vocabQuestion, kanjiQuestion, grammarQuestion, questionFor, conjQuestion, sentenceQuestion, readWordQuestion } from '../quiz.js';
 import { wordHangul } from '../hangul.js';
 import { EASY } from '../easy.js';
 import { moviePlan, earTraining, phrasePage } from '../movie.js';
 import { PHRASES } from '../phrases.js';
+import { listenScreen, textScreen, aboutQuestions, lineQuestions, lineQuestion } from './scene.js';
 import { GRADE } from '../srs.js';
 import { conjugate, VERB_FORMS, ADJ_FORMS } from '../conjugate.js';
 
@@ -83,9 +84,10 @@ function endQuestions(l) {
 function stageQuestions(l) {
   const ls = l.stage.lessons;
   const items = ls.filter(x => x.kind === 'items').flatMap(x => x.ids).map(id => db.items.get(id));
-  const gs = [...new Set(ls.filter(x => x.kind === 'gquiz').map(x => x.g))].map(id => db.items.get(id)).filter(g => !isSoundLesson(g));
+  const gs = [...new Set(ls.filter(x => x.g).map(x => x.g))].map(id => db.items.get(id)).filter(g => !isSoundLesson(g));
+  const scenes = ls.filter(x => x.kind === 'scene').flatMap(x => x.scene.lines).filter(x => x.jp.length > 8);
   const pool = gs.flatMap(lessonExamples);
-  const ex = sample(pool, 6).map(e => sentenceQuestion(e, pool));
+  const ex = [...sample(pool, scenes.length ? 5 : 6).map(e => sentenceQuestion(e, pool)), ...sample(scenes, pool.length ? 5 : 10).map(e => lineQuestion(e, scenes, 1))];
   return shuffle([...sample(items, 20 - ex.length).map(x => questionFor(x, { vocab: ['j2k', 'k2j', 'listen'] })), ...ex].filter(Boolean));
 }
 
@@ -101,7 +103,7 @@ function shortExplain(text) {
 function pointScreen(g, i) {
   const pt = g.points[i];
   const easy = EASY[`${g.id}#${i}`];
-  const [first, rest] = easy ? [easy, plain(pt.explain)] : shortExplain(plain(pt.explain));
+  const [first, rest] = g.drama ? [pt.explain] : easy ? [easy, plain(pt.explain)] : shortExplain(plain(pt.explain));
   return h('article', { class: 'lesson-point' },
     h('div', { class: 'lesson-point__head' }, h('p', { class: 'pattern jp', html: ruby(plain(pt.pattern)) }), h('p', { class: 'lesson-point__mean' }, plain(pt.meaning))),
     h('p', { class: 'point__explain', html: rich(first) }),
@@ -135,10 +137,13 @@ export function lessonView([id]) {
   else if (l.kind === 'gquiz') questions = () => shuffle(g.quiz.map(q => ({ ...grammarQuestion(q, g), tag: null })));
   else if (l.kind === 'mix') questions = () => mixQuestions(l);
   else if (l.kind === 'stage') questions = () => stageQuestions(l);
+  else if (l.kind === 'scene') { screens = [() => listenScreen(l), () => textScreen(l)]; questions = () => lineQuestions(l.scene); }
   else questions = () => endQuestions(l);
 
+  let about = null; // 장면 수업에서 줄거리 문제를 푼 결과
   function show(i) {
-    root._cleanup?.();
+    root._cleanup?.(); stop();
+    if (l.kind === 'scene' && i === 1 && !about) { runQuiz(root, aboutQuestions(l.scene), { onExit: () => { location.hash = '#/'; }, onDone: r => { about = r; show(1); } }); window.scrollTo(0, 0); return; }
     const go = n => (n < screens.length ? show(n) : practice());
     const onKey = e => {
       if (e.key === 'ArrowRight' || (e.key === 'Enter' && !e.target.closest?.('button, a, summary'))) { e.preventDefault(); go(i + 1); }
@@ -152,17 +157,18 @@ export function lessonView([id]) {
       h('div', { class: 'quiz__body is-in' }, screens[i]()),
       h('footer', { class: 'quiz__foot quiz__foot--split' },
         h('button', { class: 'btn btn--ghost btn--lg', disabled: i === 0 || undefined, onclick: () => show(i - 1) }, '이전'),
-        h('button', { class: 'btn btn--primary btn--lg', onclick: () => go(i + 1) }, i + 1 < screens.length ? '다음' : '문제 풀기'))));
+        h('button', { class: 'btn btn--primary btn--lg', onclick: () => go(i + 1) }, i + 1 < screens.length && l.kind !== 'scene' ? '다음' : '문제 풀기'))));
     if (l.kind === 'items' && i > 0) autoSpeak(speechOf(db.items.get(l.ids[i - 1])));
     if (l.kind === 'points') { const ex = g.points[l.points[i]].examples[0]; if (ex && !isSoundLesson(g)) autoSpeak(ex.jp); }
     window.scrollTo(0, 0);
   }
   function practice() {
-    root._cleanup?.(); root._cleanup = null;
+    root._cleanup?.(); root._cleanup = null; stop();
     window.scrollTo(0, 0);
     runQuiz(root, questions(), { requeue: true, onExit: () => { location.hash = '#/'; }, onDone: done });
   }
   function done({ right, total }) {
+    if (about) { right += about.right; total += about.total; }
     const wasDone = isDone(l);
     const before = doneCount(l.stage.lessons);
     const added = finishLesson(l);
@@ -185,14 +191,15 @@ export function lessonView([id]) {
 
 // ───────── 영화 목표: 계획과 귀 훈련 ─────────
 export function movieView() {
-  const nx = nextLesson(), ls = course().lessons;
-  return moviePlan({ sub: '일본어', pick: '일상 애니메이션', left: ls.length - doneCount(ls), goal: () => store.settings().dailyGoal, setGoal: v => store.setSetting('dailyGoal', v), next: nx && `#/lesson/${nx.id}` });
+  const nx = nextLesson(), ls = course().basics, dr = course().lessons.filter(l => l.stage.drama);
+  return moviePlan({ drama: dr.length ? { total: dr.length, left: dr.length - doneCount(dr) } : null, sub: '일본어', pick: '일상 애니메이션', left: ls.length - doneCount(ls), goal: () => store.settings().dailyGoal, setGoal: v => store.setSetting('dailyGoal', v), next: nx && `#/lesson/${nx.id}` });
 }
 const MOVIE = PHRASES.flatMap(g => g.list);
 export const phrasesView = () => phrasePage(PHRASES, e => exampleBlock(e));
 export function earView() {
+  const heard = course().lessons.filter(l => l.kind === 'scene' && isDone(l)).flatMap(l => l.scene.lines).filter(x => x.jp.length > 8);
   const pool = course().lessons.filter(l => l.kind === 'points' && isDone(l)).map(l => [db.items.get(l.g), l]).filter(([g]) => !isSoundLesson(g))
-    .flatMap(([g, l]) => l.points.flatMap(i => g.points[i].examples)).filter(e => !e.jp.includes('→'));
+    .flatMap(([g, l]) => l.points.flatMap(i => g.points[i].examples)).filter(e => !e.jp.includes('→')).concat(heard);
   return earTraining({ count: pool.length, listen: canListen(), start: (root, rate, done, set) => runQuiz(root, sample(set === 'movie' ? MOVIE : pool, 10).map(e => {
     const q = sentenceQuestion(e, set === 'movie' ? MOVIE : pool);
     return q && { ...q, label: '듣고 뜻을 고르세요', revealHtml: q.promptHtml, promptHtml: '<span class="quiz__ear">🔊</span>', speakOnShow: e.jp, replay: e.jp, rate };
