@@ -3,7 +3,7 @@ import { dayNum, dateKey } from '../../js/util.js';
 import { introduce, grade as srsGrade, isDue } from '../../js/srs.js';
 const KEY = 'zhongwen-dojo.v1';
 const DEF = { theme: 'auto', hangul: true, autoSpeak: true, rate: 0.85, goal: 3, welcomed: false };
-const fresh = () => ({ version: 1, settings: { ...DEF }, cards: {}, done: {}, log: {}, ear: [] });
+const fresh = () => ({ version: 1, settings: { ...DEF }, cards: {}, done: {}, log: {}, ear: [], missed: [] });
 let state = fresh(), timer = null;
 export function load() {
   try { const p = JSON.parse(localStorage.getItem(KEY) || 'null'); if (p) state = { ...fresh(), ...p, settings: { ...DEF, ...p.settings } }; } catch (e) { console.warn('기록을 읽지 못했어요', e); }
@@ -33,6 +33,9 @@ export function gradeCard(id, g) { const c = state.cards[id]; if (!c) return; sr
 /** 귀 훈련 점수 (최근 200번) */
 export const earLog = () => state.ear;
 export function addEar(x) { state.ear = [...state.ear, { d: dayNum(), ...x }].slice(-200); save(); }
+/** 귀 훈련에서 놓친 문장 (최근 30개). 다시 듣고 맞히면 빠진다 */
+export const missed = () => state.missed;
+export function setMissed(x, on) { state.missed = state.missed.filter(m => m.zh !== x.zh); if (on) state.missed = [...state.missed, x].slice(-30); save(); }
 export const cardCount = () => Object.keys(state.cards).length;
 export const active = n => { const l = logFor(n); return !!l && (l.lessons.length > 0 || l.reviews > 0); };
 export function streak() { let n = dayNum(), c = 0; if (!active(n)) n--; while (active(n)) { c++; n--; } return c; }

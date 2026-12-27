@@ -123,9 +123,9 @@ export function earView() {
     if (others.length < 2) return null;
     let n = -1;
     const line = x.zh.split(/([ ，。？！])/).map(t => (!t || /[ ，。？！]/.test(t) ? t.trim() : ++n === me.i ? '＿＿' : t)).join('');
-    return { label: '빈칸에 들리는 말을 고르세요', prompt: `<span class="zh gap">${line}</span>`, play: x.zh, rate: .9, noText: true, speak: x.zh, after: `<div class="ex">${full(x, 'word--line')}${sayHtml(x.py)}<p class="ex__ko">${x.ko}</p></div>`, choices: shuffle([me, ...others].map(w => ({ html: full(w), ok: w === me }))) };
+    return { ex: x, label: '빈칸에 들리는 말을 고르세요', prompt: `<span class="zh gap">${line}</span>`, play: x.zh, rate: .9, noText: true, speak: x.zh, after: `<div class="ex">${full(x, 'word--line')}${sayHtml(x.py)}<p class="ex__ko">${x.ko}</p></div>`, choices: shuffle([me, ...others].map(w => ({ html: full(w), ok: w === me }))) };
   };
-  return earTraining({ log: store.earLog, add: store.addEar, speak, count: pool.length, listen: canListen(), start: (root, rate, done, set) => runQuiz(root, set === 'pair' ? sample(pairsOf(PAIRS), 10).map(pairQ) : set === 'gap' ? shuffle(pool).map(gapQ).filter(Boolean).slice(0, 10) : sample(set === 'movie' ? MOVIE : pool, 10).map(x => { const q = meaningQ(x, set === 'movie' ? MOVIE : pool, 'listen'); return q && { ...q, rate }; }), { onExit: home, onDone: done }) });
+  return earTraining({ missed: store.missed, log: store.earLog, add: store.addEar, speak, count: pool.length, listen: canListen(), start: (root, rate, done, set) => runQuiz(root, set === 'pair' ? sample(pairsOf(PAIRS), 10).map(pairQ) : set === 'gap' ? shuffle(pool).map(gapQ).filter(Boolean).slice(0, 10) : (set === 'miss' ? shuffle(store.missed()).slice(0, 10) : sample(set === 'movie' ? MOVIE : pool, 10)).map(x => { const q = meaningQ(x, set === 'movie' ? MOVIE : set === 'miss' ? MOVIE.concat(pool) : pool, 'listen'); return q && { ...q, ex: x, rate }; }), { onExit: home, onDone: done, onAnswer: (q, ok, first) => { if (q.ex && first && (!ok || set === 'miss')) store.setMissed({ zh: q.ex.zh, py: q.ex.py, ko: q.ex.ko }, !ok); } }) });
 }
 
 export const REVIEW = 20;

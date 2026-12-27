@@ -18,7 +18,7 @@ const DEFAULT_SETTINGS = {
 };
 
 function fresh() {
-  return { version: 1, createdAt: new Date().toISOString(), startDay: null, settings: { ...DEFAULT_SETTINGS }, cards: {}, days: {}, log: {}, itemStats: {}, lessons: {}, course: { done: {} }, ear: [] };
+  return { version: 1, createdAt: new Date().toISOString(), startDay: null, settings: { ...DEFAULT_SETTINGS }, cards: {}, days: {}, log: {}, itemStats: {}, lessons: {}, course: { done: {} }, ear: [], missed: [] };
 }
 
 let state = fresh();
@@ -65,6 +65,9 @@ function touchStart() { if (state.startDay === null) state.startDay = dayNum(); 
 /** 귀 훈련 점수 (최근 200번) */
 export const earLog = () => state.ear;
 export function addEar(x) { state.ear = [...state.ear, { d: dayNum(), ...x }].slice(-200); save(); }
+/** 귀 훈련에서 놓친 문장 (최근 30개). 다시 듣고 맞히면 빠진다 */
+export const missed = () => state.missed;
+export function setMissed(x, on) { state.missed = state.missed.filter(m => m.jp !== x.jp); if (on) state.missed = [...state.missed, x].slice(-30); save(); }
 
 // ── 카드 ──
 export function hasCard(id) { return id in state.cards; }

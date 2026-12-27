@@ -217,12 +217,12 @@ export function earView() {
     const others = shuffle(all).filter(p => !has.some(x => x.kana === p.kana)).sort((a, b) => Math.abs(a.kana.length - me.kana.length) - Math.abs(b.kana.length - me.kana.length)).slice(0, 2);
     if (others.length < 2) return null;
     const q = sentenceQuestion(e, pool), cell = p => `<span class="jp">${ruby(p.raw)}</span> <small class="say">${kanaHangul(p.kana)}</small>`;
-    return q && { ...q, label: '빈칸에 들리는 말을 고르세요', promptHtml: `<span class="quiz__sentence jp">${ruby(e.jp.replace(me.raw, '＿＿＿'))}</span>`, speakOnShow: e.jp, replay: e.jp, rate: .9, choices: shuffle([me, ...others].map(p => ({ html: cell(p), correct: p === me }))) };
+    return q && { ...q, ex: e, label: '빈칸에 들리는 말을 고르세요', promptHtml: `<span class="quiz__sentence jp">${ruby(e.jp.replace(me.raw, '＿＿＿'))}</span>`, speakOnShow: e.jp, replay: e.jp, rate: .9, choices: shuffle([me, ...others].map(p => ({ html: cell(p), correct: p === me }))) };
   };
-  return earTraining({ log: store.earLog, add: store.addEar, speak, count: pool.length, listen: canListen(), start: (root, rate, done, set) => runQuiz(root, set === 'pair' ? sample(pairsOf(PAIRS), 10).map(pairQ) : set === 'gap' ? shuffle(pool).map(gapQ).filter(Boolean).slice(0, 10) : sample(set === 'movie' ? MOVIE : pool, 10).map(e => {
-    const q = sentenceQuestion(e, set === 'movie' ? MOVIE : pool);
-    return q && { ...q, label: '듣고 뜻을 고르세요', revealHtml: q.promptHtml, promptHtml: '<span class="quiz__ear">🔊</span>', speakOnShow: e.jp, replay: e.jp, rate };
-  }), { requeue: true, onExit: () => { location.hash = '#/'; }, onDone: done }) });
+  return earTraining({ missed: store.missed, log: store.earLog, add: store.addEar, speak, count: pool.length, listen: canListen(), start: (root, rate, done, set) => runQuiz(root, set === 'pair' ? sample(pairsOf(PAIRS), 10).map(pairQ) : set === 'gap' ? shuffle(pool).map(gapQ).filter(Boolean).slice(0, 10) : (set === 'miss' ? shuffle(store.missed()).slice(0, 10) : sample(set === 'movie' ? MOVIE : pool, 10)).map(e => {
+    const q = sentenceQuestion(e, set === 'movie' ? MOVIE : set === 'miss' ? MOVIE.concat(pool) : pool);
+    return q && { ...q, ex: e, label: '듣고 뜻을 고르세요', revealHtml: q.promptHtml, promptHtml: '<span class="quiz__ear">🔊</span>', speakOnShow: e.jp, replay: e.jp, rate };
+  }), { requeue: true, onExit: () => { location.hash = '#/'; }, onDone: done, onAnswer: (q, ok, first) => { if (q.ex && first && (!ok || set === 'miss')) store.setMissed({ jp: q.ex.jp, ko: q.ex.ko }, !ok); } }) });
 }
 
 // ───────── 짧은 복습: 고르는 문제로 최대 20개 ─────────

@@ -606,3 +606,4 @@ li:last-child > .path__row { border-bottom: 0; }
 .earlog { width: 100%; max-width: 360px; margin: 14px auto; } .earlog__head { font-size: 15px; color: var(--ink-2); } .earlog__head b { color: var(--shu); font-size: 18px; }
 .earlog__bars { display: flex; align-items: flex-end; gap: 5px; height: 64px; margin-top: 8px; border-bottom: 1px solid var(--line); } .earlog__bar { flex: 0 1 20px; height: 100%; display: flex; align-items: flex-end; } .earlog__bar i { display: block; width: 100%; background: var(--shu); } .gap { font-size: 26px; line-height: 1.6; }
 .result .h1, .result__detail, .page-head .h1, .lead, .notice { word-break: keep-all; overflow-wrap: anywhere; }
+.talk.is-me .talk__b { background: var(--shu); color: var(--card); border-color: var(--shu); } .talk.is-me .talk__ko, .talk.is-me .talk__dots, .talk.is-me .say, .talk.is-me rt, .talk.is-me .word * { color: inherit; }
